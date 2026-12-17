@@ -1,150 +1,140 @@
 
-from flask import Blueprint, jsonify, request
-from services.swiggy_mcp import SwiggyMCPClient
 import asyncio
-import os
+import secrets
+from datetime import datetime, timedelta
+
+from flask import Blueprint, jsonify, redirect, request
+
+from models import db, Student, SwiggyConnection
+from services.swiggy_auth import SwiggyOAuth, REDIRECT_URI
+from services.token_store import encrypt_token
 
 swiggy_bp = Blueprint("swiggy", __name__)
 
-
-def run_async(coroutine):
-    return asyncio.run(coroutine)
-
-
-def get_access_token():
-    return os.getenv("SWIGGY_ACCESS_TOKEN")
+# Temporary storage for pending OAuth attempts.
+# Suitable for our single-process local prototype.
+pending_auth = {}
 
 
-async def fetch_tools(access_token):
-    client = SwiggyMCPClient()
+@swiggy_bp.route("/swiggy/connect/<int:student_id>", methods=["GET"])
+def connect_swiggy(student_id):
+    student = db.session.get(Student, student_id)
 
-    try:
-        await client.connect(access_token)
-        result = await client.session.list_tools()
-
-        return [
-            {
-                "name": tool.name,
-                "description": tool.description
-            }
-            for tool in result.tools
-        ]
-    finally:
-        await client.disconnect()
-
-
-async def execute_tool(access_token, tool_name, arguments):
-    client = SwiggyMCPClient()
+    if not student:
+        return jsonify({"error": "Student not found"}), 404
 
     try:
-        await client.connect(access_token)
-
-        available_tools = await client.session.list_tools()
-
-        allowed_tools = {
-            "get_addresses",
-            "search_restaurants",
-            "get_restaurant_menu"
-        }
-
-        available_names = {
-            tool.name for tool in available_tools.tools
-        }
-
-        if tool_name not in allowed_tools:
-            raise ValueError("Tool is not enabled")
-
-        if tool_name not in available_names:
-            raise ValueError("Tool is not available")
-
-        result = await client.call_tool(
-            tool_name,
-            arguments
+        # Register FoodLoop dynamically with Swiggy.
+        registration = asyncio.run(
+            SwiggyOAuth.register_client(REDIRECT_URI)
         )
 
-        if result.isError:
-            return {
-                "success": False,
-                "error": "Swiggy MCP tool call failed"
-            }
+        client_id = registration.get("client_id")
 
-        structured_data = getattr(
-            result, "structuredContent", None
-        )
+        if not client_id:
+            return jsonify({
+                "error": "Swiggy did not return a client ID"
+            }), 502
 
-        if structured_data is not None:
-            return {
-                "success": True,
-                "data": structured_data
-            }
+        verifier, challenge = SwiggyOAuth.generate_pkce()
+        state = SwiggyOAuth.generate_state()
 
-        return {
-            "success": True,
-            "data": [
-                item.text
-                for item in result.content
-                if hasattr(item, "text")
-            ]
+        pending_auth[state] = {
+            "student_id": student.id,
+            "client_id": client_id,
+            "verifier": verifier,
+            "redirect_uri": REDIRECT_URI
         }
 
-    finally:
-        await client.disconnect()
-
-
-@swiggy_bp.route("/swiggy/tools", methods=["GET"])
-def list_swiggy_tools():
-    token = get_access_token()
-
-    if not token:
-        return jsonify({
-            "error": "Swiggy authentication is not configured"
-        }), 401
-
-    try:
-        tools = run_async(fetch_tools(token))
+        authorization_url = SwiggyOAuth.create_authorization_url(
+            client_id=client_id,
+            redirect_uri=REDIRECT_URI,
+            code_challenge=challenge,
+            state=state
+        )
 
         return jsonify({
             "success": True,
-            "tools": tools
+            "authorization_url": authorization_url,
+            "message": "Open this URL to connect your Swiggy account"
         })
 
     except Exception:
         return jsonify({
-            "error": "Unable to connect to Swiggy MCP"
+            "error": "Unable to start Swiggy authorization"
         }), 502
 
 
-@swiggy_bp.route("/swiggy/call", methods=["POST"])
-def call_swiggy_tool():
-    token = get_access_token()
+@swiggy_bp.route("/swiggy/callback", methods=["GET"])
+def swiggy_callback():
+    code = request.args.get("code")
+    state = request.args.get("state")
+    oauth_error = request.args.get("error")
 
-    if not token:
+    if oauth_error:
         return jsonify({
-            "error": "Swiggy authentication is not configured"
-        }), 401
+            "error": "Swiggy authorization was not completed",
+            "details": oauth_error
+        }), 400
 
-    data = request.get_json(silent=True) or {}
-
-    tool_name = data.get("tool_name")
-    arguments = data.get("arguments", {})
-
-    if not tool_name or not isinstance(arguments, dict):
+    if not code or not state:
         return jsonify({
-            "error": "Valid tool_name and arguments are required"
+            "error": "Authorization code or state is missing"
+        }), 400
+
+    auth_data = pending_auth.pop(state, None)
+
+    if not auth_data:
+        return jsonify({
+            "error": "Invalid or expired authorization state"
         }), 400
 
     try:
-        result = run_async(
-            execute_tool(token, tool_name, arguments)
+        tokens = asyncio.run(
+            SwiggyOAuth.exchange_code(
+                code=code,
+                code_verifier=auth_data["verifier"],
+                client_id=auth_data["client_id"],
+                redirect_uri=auth_data["redirect_uri"]
+            )
         )
 
-        return jsonify(result)
+        access_token = tokens.get("access_token")
+        refresh_token = tokens.get("refresh_token")
+        expires_in = tokens.get("expires_in", 432000)
 
-    except ValueError as error:
-        return jsonify({"error": str(error)}), 400
+        if not access_token or not refresh_token:
+            return jsonify({
+                "error": "Swiggy did not return the required tokens"
+            }), 502
+
+        connection = SwiggyConnection.query.filter_by(
+            student_id=auth_data["student_id"]
+        ).first()
+
+        if not connection:
+            connection = SwiggyConnection(
+                student_id=auth_data["student_id"]
+            )
+            db.session.add(connection)
+
+        connection.client_id = auth_data["client_id"]
+        connection.access_token_encrypted = encrypt_token(access_token)
+        connection.refresh_token_encrypted = encrypt_token(refresh_token)
+        connection.expires_at = datetime.utcnow() + timedelta(
+            seconds=int(expires_in)
+        )
+
+        db.session.commit()
+
+        return jsonify({
+            "success": True,
+            "message": "Swiggy account connected successfully",
+            "student_id": auth_data["student_id"]
+        })
 
     except Exception:
-        return jsonify({
-            "error": "Swiggy MCP request failed"
-        }), 502
+        db.session.rollback()
 
+        return jsonify({
+            "error": "Unable to complete Swiggy connection"        }), 502
