@@ -48,7 +48,11 @@ def issue_container():
         action="Issued"
     ))
 
+    try:
     db.session.commit()
+except Exception:
+    db.session.rollback()
+    return jsonify({"error": "Container issuance failed"}), 500
 
     return jsonify({
         "message": "Container issued successfully",
@@ -84,6 +88,7 @@ def verify_container(code):
         "container_code": code,
         "status": container.status,
         "student_id": container.student_id
+        "order_id": container.order_id
     })
 
 
@@ -170,6 +175,7 @@ def get_student_containers(student_id):
             "id": c.id,
             "container_code": c.container_code,
             "student_id": c.student_id,
+            "order_id": c.order_id,
             "status": c.status,
             "qr_code": c.qr_code,
             "qr_url": request.host_url.rstrip("/") + f"/{c.qr_code}"
