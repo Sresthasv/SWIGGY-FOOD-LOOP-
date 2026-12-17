@@ -2,9 +2,15 @@
 import base64
 import hashlib
 import secrets
+import os
 from urllib.parse import urlencode
 
 import httpx
+
+REDIRECT_URI = os.getenv(
+    "SWIGGY_REDIRECT_URI",
+    "http://localhost:5000/swiggy/callback"
+)
 
 
 SWIGGY_BASE_URL = "https://mcp.swiggy.com"
