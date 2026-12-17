@@ -6,6 +6,7 @@ from routes.students import students_bp
 from routes.containers import containers_bp
 from routes.transactions import transactions_bp
 from routes.swiggy import swiggy_bp
+from routes.collection_points import collection_points_bp
 
 import os
 
@@ -38,6 +39,7 @@ app.register_blueprint(students_bp)
 app.register_blueprint(containers_bp)
 app.register_blueprint(transactions_bp)
 app.register_blueprint(swiggy_bp)
+app.register_blueprint(collection_points_bp)
 
 # Initialize database tables
 with app.app_context():
