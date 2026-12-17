@@ -7,19 +7,29 @@ const TABS = ['Dashboard', 'Scan returns', 'Containers', 'Collection points', 'I
 type Tab = (typeof TABS)[number];
 type Api = ReturnType<typeof useReturns>;
 
-const card = 'rounded-2xl border border-[#f0dfe3] bg-white p-5';
-const btn = 'rounded-xl bg-[#70263f] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50';
-const input = 'w-full min-w-0 rounded-xl border border-[#f0dfe3] bg-white px-3 py-2.5 text-sm';
+const card = 'rounded-2xl border border-[#f0dfe3] bg-white/90 p-5 shadow-sm backdrop-blur-sm';
+
+const btn = 'rounded-xl bg-[#70263f] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#4d192d] disabled:cursor-not-allowed disabled:opacity-50';
+
+const input = 'w-full min-w-0 rounded-xl border border-[#f0dfe3] bg-white px-3 py-2.5 text-sm text-[#38242b] outline-none focus:border-[#c85c70] focus:ring-2 focus:ring-[#f8e7eb]';
+
 
 export default function AdminPage() {
   const api = useReturns();
   const [tab, setTab] = useState<Tab>('Dashboard');
 
   return (
-    <main className="min-h-screen bg-[#fffaf8] px-4 py-8">
+    <main className="min-h-screen bg-gradient-to-br from-[#f8eff2] via-[#fffaf8] to-[#f3dce5] px-4 py-8 text-[#38242b]">
       <div className="mx-auto max-w-5xl space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-extrabold">FoodLoop returns desk</h1>
+          <div>
+  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#aa4463]">
+    FoodLoop · Staff portal
+  </p>
+  <h1 className="text-3xl font-extrabold tracking-tight text-[#4d192d]">
+    Returns management
+  </h1>
+</div>
           <Link to="/" className="text-sm font-bold text-[#70263f]">Back to FoodLoop</Link>
         </header>
 
@@ -29,7 +39,7 @@ export default function AdminPage() {
               key={t}
               onClick={() => setTab(t)}
               aria-current={tab === t ? 'page' : undefined}
-              className={tab === t ? btn : 'rounded-xl border border-[#f0dfe3] px-4 py-2.5 text-sm font-bold'}
+             className={tab === t ? btn : 'rounded-xl border border-[#f0dfe3] bg-white/70 px-4 py-2.5 text-sm font-bold text-[#70263f] hover:bg-white'}
             >
               {t}
             </button>
@@ -41,8 +51,8 @@ export default function AdminPage() {
         {tab === 'Containers' && <Containers {...api} />}
         {tab === 'Collection points' && <Points {...api} />}
         {tab === 'Impact' && <Impact {...api} />}
-
         <p className="text-xs">Demo mode: data is saved in this browser only.</p>
+      
       </div>
     </main>
   );
@@ -79,7 +89,7 @@ function Dashboard({ data }: Api) {
         <h2 className="mb-3 text-lg font-bold">Recent activity</h2>
         {data.log.length === 0 && <p className="text-sm">No activity yet. Issue a container from the Containers tab.</p>}
         {data.log.slice(0, 8).map((l, i) => (
-          <p key={i} className="py-1 text-sm">
+          <p key={`${l.containerId}-${l.at}-${i}`} className="border-t border-[#f0dfe3] py-2 text-sm text-[#604b53]">
             {l.containerId} marked {l.status}, {new Date(l.at).toLocaleString()}
           </p>
         ))}
@@ -115,6 +125,7 @@ function Scanner({ data, move }: Api) {
     const id = raw.trim().toUpperCase();
     setCode(id);
     setVerified(id);
+    setPointId('');
     setMessage('');
   };
 
@@ -284,7 +295,7 @@ function Impact({ data }: Api) {
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Disposable boxes avoided (estimate)" value={returns.length} />
         <Stat label="Packaging waste avoided (estimate)" value={`${((returns.length * grams) / 1000).toFixed(2)} kg`} />
-        <Stat label="Return rate" value={issues ? `${Math.round((returns.length / issues) * 100)}%` : 'No data'} />
+       <Stat label="Return rate" value={issues ? `${Math.min(100, Math.round((returns.length / issues) * 100))}%` : 'No data'} />
       </div>
       <section className={card}>
         <label className="text-sm">
