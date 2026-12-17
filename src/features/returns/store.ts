@@ -38,7 +38,14 @@ function seed(): Data {
 function load(): Data {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved?.containers && saved.points && saved.log) return saved;
+   if (
+  saved &&
+  Array.isArray(saved.containers) &&
+  Array.isArray(saved.points) &&
+  Array.isArray(saved.log)
+) {
+  return saved as Data;
+}
   } catch {
     /* unreadable data: start fresh */
   }
