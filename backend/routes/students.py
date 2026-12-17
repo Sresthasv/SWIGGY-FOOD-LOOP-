@@ -7,16 +7,27 @@ students_bp = Blueprint("students", __name__)
 def add_student():
     data = request.get_json(silent=True) or {}
 
-    if not data.get("name") or not data.get("email"):
-        return jsonify({"error": "Name and email are required"}), 400
+    name = data.get("name", "").strip()
+email = data.get("email", "").strip().lower()
 
-    existing = Student.query.filter_by(email=data["email"]).first()
+if not name or not email:
+    return jsonify({"error": "Name and email are required"}), 400
+
+if "@" not in email or "." not in email.split("@")[-1]:
+    return jsonify({"error": "Invalid email address"}), 400
+
+  existing = Student.query.filter_by(email=email).first()
     if existing:
         return jsonify({"error": "Email already registered"}), 409
 
-    student = Student(name=data["name"], email=data["email"])
-    db.session.add(student)
+   student = Student(name=name, email=email)
+db.session.add(student)
+
+try:
     db.session.commit()
+except Exception:
+    db.session.rollback()
+    return jsonify({"error": "Student registration failed"}), 500
 
     return jsonify({
         "message": "Student registered successfully",
