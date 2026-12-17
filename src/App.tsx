@@ -1,6 +1,7 @@
 import AdminPage from './features/returns/AdminPage';
 import { useState, useRef, useEffect } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
+import { apiRequest } from './api';
 import {
   BrowserRouter,
   Link,
@@ -14,7 +15,7 @@ import {
   ArrowUpRight,
   Box,
   Check,
-  ChevronRight,
+  
   Leaf,
   MapPin,
   Menu,
@@ -29,7 +30,6 @@ import {
   Trophy,
   History,
   Lock,
-
 } from 'lucide-react';
 
 const steps = [
@@ -77,15 +77,7 @@ const benefits = [
   },
 ];
 
-const dashboardLinks = [
-  { id: 'menu-order', label: 'Order food', icon: Utensils },
-  { id: 'checkout', label: 'Checkout', icon: ShoppingBag },
-  { id: 'assigned-container', label: 'My container', icon: Box },
-  { id: 'return-container', label: 'Return container', icon: Recycle },
-  { id: 'return-history', label: 'Return history', icon: History },
-  { id: 'rewards', label: 'Rewards', icon: WalletCards },
-  { id: 'impact', label: 'My impact', icon: Leaf },
-];
+
 
 const rewardOptions = [
   {
@@ -158,7 +150,6 @@ function Brand() {
   );
 }
 
-
 function Header() {
   const [open, setOpen] = useState(false);
 
@@ -173,7 +164,7 @@ function Header() {
           className="menu-toggle"
           aria-label="Toggle navigation"
           aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
+          onClick={() => setOpen(value => !value)}
         >
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
@@ -217,55 +208,33 @@ function Hero() {
         </h1>
         <p className="hero-lede">
           Enjoy campus meals in reusable FoodLoop containers. Return them
-          after eating, earn reward points, and help reduce single-use packaging waste.
+          when you are done, earn rewards, and help reduce packaging waste.
         </p>
         <div className="hero-actions">
           <Link to="/signup" className="button button-dark">
-            Start your FoodLoop journey <ArrowRight size={18} />
+            Join the loop <ArrowUpRight size={17} />
           </Link>
           <a href="#how-it-works" className="text-link">
-            Discover how <ArrowDownRight size={17} />
+            See how it works <ArrowDownRight size={17} />
           </a>
         </div>
-        <div className="hero-proof">
-          <div className="proof-icon"><Recycle size={18} /></div>
-          <span>
-            A simple loop.
-            <br />
-            <strong>Made for campus life.</strong>
-          </span>
-          <span className="proof-divider" />
-          <span>By <strong>Swiggy</strong></span>
-        </div>
       </div>
-      <div className="hero-visual reveal reveal-delay">
-        <div className="hero-glow" />
-        <img
-          src="https://plus.unsplash.com/premium_photo-1700061780538-79192a193d2e?q=80&w=900&auto=format&fit=crop"
-          alt="Freshly prepared meal"
-        />
-        <div className="hero-image-overlay" />
-        <div className="image-caption">
-          <span className="caption-icon"><Leaf size={16} /></span>
-          <span>Made to make<em> another round.</em></span>
+
+      <div className="hero-visual reveal">
+        <div className="hero-image-wrap">
+          <img
+            src="https://images.unsplash.com/photo-1547592180-85f173990554?w=1000&auto=format&fit=crop&q=85"
+            alt="Fresh meal served in a reusable container"
+          />
         </div>
-        <div className="floating-card">
-          <span className="float-icon"><Recycle size={18} /></span>
-          <span>
-            <strong>Use it. Return it.</strong>
-            <small>It’s that easy.</small>
-          </span>
-          <Check size={17} className="float-check" />
+        <div className="hero-sticker">
+          <Recycle size={22} />
+          <span>Return. Reuse.<br />Repeat.</span>
         </div>
-        <div className="hero-floating-pill hero-pill-top"><Leaf size={15} />Reuse more</div>
-        <div className="hero-floating-pill hero-pill-bottom"><Sparkles size={15} />Earn rewards</div>
-        <span className="hero-orb hero-orb-one" />
-        <span className="hero-orb hero-orb-two" />
-      </div>
-      <div className="hero-bottom-note">
-        <span>01</span>
-        <span className="hero-bottom-line" />
-        <span>THE REUSE REVOLUTION</span>
+        <div className="hero-note">
+          <span className="hero-note-dot" />
+          A little good goes around.
+        </div>
       </div>
     </section>
   );
@@ -273,48 +242,27 @@ function Hero() {
 
 function About() {
   return (
-    <section className="about-section">
+    <section className="about-section section-pad">
       <div className="container about-grid">
-        <div className="about-image">
-          <img
-            src="https://images.unsplash.com/photo-1594955332421-2033cfd867b4?w=800&auto=format&fit=crop&q=80"
-            alt="Reusable food containers"
-          />
-          <div className="image-stamp">
-            <Recycle size={18} />
-            <span>
-              One loop
-              <br />
-              at a time
-            </span>
-          </div>
-        </div>
-
-        <div className="about-copy">
-          <Eyebrow>A better kind of takeout</Eyebrow>
-
+        <div>
+          <Eyebrow>What is FoodLoop?</Eyebrow>
           <h2>
-            Good meals.
+            A smarter way to
             <br />
-            <span>Many more rounds.</span>
+            <span>serve every meal.</span>
           </h2>
-
+        </div>
+        <div className="about-copy">
           <p>
-            FoodLoop is a reusable packaging initiative by Swiggy, designed
-            around the way college campuses actually eat. Get your food in a
-            reusable container, then return it at a campus collection point
-            when you’re done.
+            FoodLoop is a reusable food-packaging system designed for campus
+            communities. Students receive meals in reusable containers and
+            return them through designated collection points.
           </p>
-
           <p>
-            Containers are collected, sanitized and returned to restaurant
-            partners for the next meal. Less one-and-done. More good things
-            going around.
+            The containers can then be cleaned and circulated again, helping
+            reduce single-use packaging waste without making everyday meals
+            complicated.
           </p>
-
-          <a className="text-link green-link" href="#how-it-works">
-            Follow the loop <ArrowRight size={17} />
-          </a>
         </div>
       </div>
     </section>
@@ -323,55 +271,32 @@ function About() {
 
 function HowItWorks() {
   return (
-    <section className="steps-section section-pad" id="how-it-works">
+    <section id="how-it-works" className="how-section section-pad">
       <div className="container">
         <div className="section-heading">
-          <div>
-            <Eyebrow>Four simple steps</Eyebrow>
-            <h2>
-              FoodLoop <span>in a nutshell.</span>
-            </h2>
-          </div>
-
-          <p>
-            Good for your lunch break.
+          <Eyebrow>Simple by design</Eyebrow>
+          <h2>
+            Four steps.
             <br />
-            Better when it comes back.
-          </p>
+            <span>One better loop.</span>
+          </h2>
         </div>
 
         <div className="steps-grid">
-          {steps.map(({ icon: Icon, n, title, text }) => (
-            <article className="step-card" key={title}>
-              <div className="step-top">
-                <span className="step-icon">
-                  <Icon size={20} />
-                </span>
-                <span className="step-number">{n}</span>
-              </div>
+          {steps.map(step => {
+            const Icon = step.icon;
 
-              <h3>
-                {title}
-                <span className="step-period">.</span>
-              </h3>
-
-              <p>{text}</p>
-
-              {title === 'Return' && (
-                <span className="step-note">
-                  <MapPin size={13} /> Campus collection point
-                </span>
-              )}
-            </article>
-          ))}
-        </div>
-
-        <div className="loop-note">
-          <Recycle size={17} />
-          <span>
-            Returned containers are collected, sanitized and ready for another
-            meal.
-          </span>
+            return (
+              <article className="step-card" key={step.n}>
+                <div className="step-top">
+                  <span>{step.n}</span>
+                  <Icon size={23} />
+                </div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -380,45 +305,25 @@ function HowItWorks() {
 
 function Benefits() {
   return (
-    <section className="benefits-section section-pad" id="benefits">
+    <section id="benefits" className="benefits-section section-pad">
       <div className="container">
-        <div className="section-heading benefits-heading">
-          <div>
-            <Eyebrow>Good all around</Eyebrow>
-            <h2>
-              A small return.
-              <br />
-              <span>A better routine.</span>
-            </h2>
-          </div>
-
-          <p>
-            When campus makes reuse easy,
+        <div className="section-heading">
+          <Eyebrow>Why join the loop?</Eyebrow>
+          <h2>
+            Good for your day.
             <br />
-            everyone gets to be part of it.
-          </p>
+            <span>Better for the planet.</span>
+          </h2>
         </div>
 
-        <div className="benefit-grid">
-          {benefits.map(({ icon: Icon, title, text }, index) => (
-            <article
-              className={`benefit-card benefit-${index + 1}`}
-              key={title}
-            >
-              <span className="benefit-icon">
-                <Icon size={21} />
-              </span>
-
-              <span className="benefit-kicker">
-                0{index + 1} / THE GOOD STUFF
-              </span>
-
+        <div className="benefits-grid">
+          {benefits.map(({ icon: Icon, title, text }) => (
+            <article className="benefit-card" key={title}>
+              <div className="benefit-icon">
+                <Icon size={23} />
+              </div>
               <h3>{title}</h3>
               <p>{text}</p>
-
-              <span className="benefit-arrow">
-                <ArrowUpRight size={17} />
-              </span>
             </article>
           ))}
         </div>
@@ -429,49 +334,21 @@ function Benefits() {
 
 function Impact() {
   return (
-    <section className="impact-section">
-      <div className="container impact-inner">
-        <div className="impact-copy">
-          <Eyebrow>Better, by design</Eyebrow>
-
+    <section className="impact-section section-pad">
+      <div className="container impact-grid">
+        <div>
+          <Eyebrow>Small action, shared impact</Eyebrow>
           <h2>
-            Impact isn’t a number
+            Every return
             <br />
-            we need to guess.
+            <span>keeps good going.</span>
           </h2>
-
-          <p>
-            It’s the reusable container you bring back, the one our restaurant
-            partners sanitize, and the next meal it helps carry. FoodLoop is
-            built around that real, repeatable action.
-          </p>
-
-          <div className="impact-tag">
-            <span className="impact-mark">
-              <Recycle size={18} />
-            </span>
-            Reuse is the point. The loop is the proof.
-          </div>
         </div>
-
-        <div className="impact-art">
-          <div className="orbit orbit-one" />
-          <div className="orbit orbit-two" />
-
-          <span className="orbit-center">
-            <Recycle size={56} strokeWidth={1.55} />
-          </span>
-
-          <span className="orbit-label label-order">
-            <Utensils size={16} /> A meal
-          </span>
-          <span className="orbit-label label-return">
-            <MapPin size={16} /> A return
-          </span>
-          <span className="orbit-label label-again">
-            <Leaf size={16} /> Again
-          </span>
-        </div>
+        <p>
+          Reusable packaging works when everyone is part of the loop. Return
+          your container at a campus collection point and help make reuse a
+          normal part of campus life.
+        </p>
       </div>
     </section>
   );
@@ -479,30 +356,17 @@ function Impact() {
 
 function FinalCTA() {
   return (
-    <section className="final-cta">
-      <div className="container cta-inner">
-        <div>
-          <Eyebrow>Start with one return</Eyebrow>
-
-          <h2>
-            Make your next meal
-            <br />
-            part of something <em>good.</em>
-          </h2>
-
-          <p>
-            Join the FoodLoop campus community. Your first loop starts with
-            lunch.
-          </p>
-        </div>
-
+    <section className="final-cta section-pad">
+      <div className="container final-cta-inner">
+        <Eyebrow>Ready to make a difference?</Eyebrow>
+        <h2>
+          Your next meal
+          <br />
+          can do more.
+        </h2>
         <Link to="/signup" className="button button-light">
-          Get started <ArrowRight size={18} />
+          Get started <ArrowUpRight size={17} />
         </Link>
-
-        <span className="cta-decoration">
-          <Recycle size={138} strokeWidth={0.75} />
-        </span>
       </div>
     </section>
   );
@@ -511,26 +375,14 @@ function FinalCTA() {
 function Footer() {
   return (
     <footer className="site-footer">
-      <div className="container footer-top">
+      <div className="container footer-inner">
         <Brand />
-        <p>Good food. On repeat.</p>
-
-        <a href="#top" className="back-top" aria-label="Back to top">
-          <ArrowUpRight size={18} />
-        </a>
-      </div>
-
-      <div className="container footer-bottom">
-        <span>© 2026 FoodLoop by Swiggy</span>
-        <span>Thoughtfully made for campus life.</span>
-        <a href="#how-it-works">
-          How it works <ChevronRight size={14} />
-        </a>
+        <p>Return. Reuse. Repeat.</p>
+        <span>© {new Date().getFullYear()} FoodLoop. Built for campus communities.</span>
       </div>
     </footer>
   );
 }
-
 function LandingPage() {
   return (
     <div className="landing-page">
@@ -560,6 +412,9 @@ type StudentProfile = {
   college: string;
   campus: string;
   collectionPoint: string;
+  studentId?: number;
+  containerCode?: string;
+  qrUrl?: string;
 };
 
 function AuthShell({ children }: { children: React.ReactNode }) {
@@ -593,12 +448,14 @@ function AuthShell({ children }: { children: React.ReactNode }) {
 
 function SignUpPage() {
   const navigate = useNavigate();
+
   const [stage, setStage] = useState(1);
   const [email, setEmail] = useState('');
   const [otp, setOtp] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const [profile, setProfile] = useState({
     firstName: '',
@@ -612,12 +469,16 @@ function SignUpPage() {
   });
 
   const updateProfile = (field: string, value: string) => {
-    setProfile(old => ({ ...old, [field]: value }));
+    setProfile(old => ({
+      ...old,
+      [field]: value,
+    }));
   };
 
   const verifyOtp = () => {
     setError('');
 
+    // Demo OTP verification
     if (otp !== '123456') {
       setError('Incorrect OTP. Please try again.');
       return;
@@ -626,7 +487,7 @@ function SignUpPage() {
     setStage(3);
   };
 
-  const saveAccount = (event: React.FormEvent) => {
+  const saveAccount = async (event: React.FormEvent) => {
     event.preventDefault();
     setError('');
 
@@ -640,29 +501,64 @@ function SignUpPage() {
       return;
     }
 
-    const account: StudentProfile = {
-      email,
-      password,
-      ...profile,
-    };
+    if (!profile.phone.trim() || !profile.firstName.trim()) {
+      setError('Please complete all required details.');
+      return;
+    }
 
-    localStorage.setItem('foodloop_account', JSON.stringify(account));
-    setStage(4);
+    setLoading(true);
+
+    try {
+      // Register student in Flask backend
+      const response = await apiRequest('/students', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: `${profile.firstName.trim()} ${profile.lastName.trim()}`,
+          email: email.trim().toLowerCase(),
+        }),
+      });
+
+      const account: StudentProfile = {
+        email: email.trim().toLowerCase(),
+        password,
+        ...profile,
+        studentId: response.student_id,
+      };
+
+      // Save account details locally for demo login
+      localStorage.setItem(
+        'foodloop_account',
+        JSON.stringify(account)
+      );
+
+      setStage(4);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Registration failed. Please try again.'
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
     <AuthShell>
       {stage === 1 && (
         <>
-          <h1 style={{ textAlign: 'center' }}>Create your account</h1>
+          <h1 style={{ textAlign: 'center' }}>
+            Create your account
+          </h1>
+
           <p style={{ textAlign: 'center' }}>
             Start your FoodLoop journey with your email address.
           </p>
 
           <form
             className="checkout-form"
-            onSubmit={e => {
-              e.preventDefault();
+            onSubmit={event => {
+              event.preventDefault();
               setError('');
 
               if (!email.includes('@')) {
@@ -675,11 +571,12 @@ function SignUpPage() {
           >
             <div className="checkout-field">
               <label>Email address</label>
+
               <input
                 type="email"
                 required
                 value={email}
-                onChange={e => setEmail(e.target.value)}
+                onChange={event => setEmail(event.target.value)}
                 placeholder="you@college.edu"
               />
             </div>
@@ -694,15 +591,17 @@ function SignUpPage() {
       {stage === 2 && (
         <>
           <h1>Verify your email</h1>
+
           <p>
             Enter the 6-digit code sent to <strong>{email}</strong>.
           </p>
 
           <div className="checkout-field">
             <label>One-time password</label>
+
             <input
               value={otp}
-              onChange={e => setOtp(e.target.value)}
+              onChange={event => setOtp(event.target.value)}
               inputMode="numeric"
               maxLength={6}
               placeholder="Enter OTP"
@@ -721,12 +620,13 @@ function SignUpPage() {
       {stage === 3 && (
         <>
           <h1>Create a password</h1>
+
           <p>Choose a password for your FoodLoop account.</p>
 
           <form
             className="checkout-form"
-            onSubmit={e => {
-              e.preventDefault();
+            onSubmit={event => {
+              event.preventDefault();
 
               if (password.length < 8) {
                 setError('Use at least 8 characters.');
@@ -744,22 +644,26 @@ function SignUpPage() {
           >
             <div className="checkout-field">
               <label>Password</label>
+
               <input
                 type="password"
                 required
                 minLength={8}
                 value={password}
-                onChange={e => setPassword(e.target.value)}
+                onChange={event => setPassword(event.target.value)}
               />
             </div>
 
             <div className="checkout-field">
               <label>Confirm password</label>
+
               <input
                 type="password"
                 required
                 value={confirmPassword}
-                onChange={e => setConfirmPassword(e.target.value)}
+                onChange={event =>
+                  setConfirmPassword(event.target.value)
+                }
               />
             </div>
 
@@ -773,55 +677,71 @@ function SignUpPage() {
       {(stage as number) === 3.5 && (
         <>
           <h1>Student registration</h1>
+
           <p>Tell us a little about yourself and your campus.</p>
 
           <form className="checkout-form" onSubmit={saveAccount}>
             <div className="checkout-field">
               <label>First name</label>
+
               <input
                 required
                 value={profile.firstName}
-                onChange={e => updateProfile('firstName', e.target.value)}
+                onChange={event =>
+                  updateProfile('firstName', event.target.value)
+                }
               />
             </div>
 
             <div className="checkout-field">
               <label>Last name</label>
+
               <input
                 required
                 value={profile.lastName}
-                onChange={e => updateProfile('lastName', e.target.value)}
+                onChange={event =>
+                  updateProfile('lastName', event.target.value)
+                }
               />
             </div>
 
             <div className="checkout-field">
               <label>Phone number</label>
+
               <input
                 required
                 type="tel"
                 value={profile.phone}
-                onChange={e => updateProfile('phone', e.target.value)}
+                onChange={event =>
+                  updateProfile('phone', event.target.value)
+                }
               />
             </div>
 
             <div className="checkout-field">
               <label>Age</label>
+
               <input
                 required
                 type="number"
                 min="16"
                 max="100"
                 value={profile.age}
-                onChange={e => updateProfile('age', e.target.value)}
+                onChange={event =>
+                  updateProfile('age', event.target.value)
+                }
               />
             </div>
 
             <div className="checkout-field">
               <label>Gender</label>
+
               <select
                 required
                 value={profile.gender}
-                onChange={e => updateProfile('gender', e.target.value)}
+                onChange={event =>
+                  updateProfile('gender', event.target.value)
+                }
               >
                 <option value="">Select gender</option>
                 <option>Female</option>
@@ -833,31 +753,38 @@ function SignUpPage() {
 
             <div className="checkout-field">
               <label>College name</label>
+
               <input
                 required
                 value={profile.college}
-                onChange={e => updateProfile('college', e.target.value)}
+                onChange={event =>
+                  updateProfile('college', event.target.value)
+                }
                 placeholder="Enter college name"
               />
             </div>
 
             <div className="checkout-field">
               <label>College campus</label>
+
               <input
                 required
                 value={profile.campus}
-                onChange={e => updateProfile('campus', e.target.value)}
+                onChange={event =>
+                  updateProfile('campus', event.target.value)
+                }
                 placeholder="Enter campus"
               />
             </div>
 
             <div className="checkout-field">
               <label>Campus collection point</label>
+
               <select
                 required
                 value={profile.collectionPoint}
-                onChange={e =>
-                  updateProfile('collectionPoint', e.target.value)
+                onChange={event =>
+                  updateProfile('collectionPoint', event.target.value)
                 }
               >
                 <option value="">Choose collection point</option>
@@ -868,8 +795,12 @@ function SignUpPage() {
               </select>
             </div>
 
-            <button className="button button-dark checkout-button">
-              Register Account <ArrowRight size={17} />
+            <button
+              className="button button-dark checkout-button"
+              disabled={loading}
+            >
+              {loading ? 'Registering...' : 'Register Account'}
+              {!loading && <ArrowRight size={17} />}
             </button>
           </form>
         </>
@@ -878,11 +809,14 @@ function SignUpPage() {
       {stage === 4 && (
         <div style={{ textAlign: 'center' }}>
           <Check size={42} />
+
           <h1>Account created!</h1>
+
           <p>
             Your FoodLoop student account is ready. Sign in using your
             credentials.
           </p>
+
           <button
             className="button button-dark checkout-button"
             onClick={() => navigate('/signin')}
@@ -893,7 +827,10 @@ function SignUpPage() {
       )}
 
       {error && (
-        <p role="alert" style={{ color: '#b42318', marginTop: 14 }}>
+        <p
+          role="alert"
+          style={{ color: '#b42318', marginTop: 14 }}
+        >
           {error}
         </p>
       )}
@@ -909,7 +846,6 @@ function SignUpPage() {
     </AuthShell>
   );
 }
-
 function SignInPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
@@ -1166,7 +1102,7 @@ function DashboardPage() {
   const navigate = useNavigate();
 
   const [restaurant, setRestaurant] = useState('Campus Cafe');
-  const [meal, setMeal] = useState('Veg Rice Bowl');
+  
   const [orderPlaced, setOrderPlaced] = useState(false);
 
   const [scannerActive, setScannerActive] = useState(false);
@@ -1176,6 +1112,11 @@ function DashboardPage() {
   const [totalEarned, setTotalEarned] = useState(0);
   const [totalRedeemed, setTotalRedeemed] = useState(0);
   const [returnedContainers, setReturnedContainers] = useState(0);
+
+  const [containerCode, setContainerCode] = useState('');
+  const [containerStatus, setContainerStatus] = useState('Not Assigned');
+  const [containerLoading, setContainerLoading] = useState(false);
+  const [containerError, setContainerError] = useState('');
 
   const [transactions, setTransactions] = useState<string[]>([]);
   const [redeemedRewards, setRedeemedRewards] = useState<string[]>([]);
@@ -1197,6 +1138,7 @@ function DashboardPage() {
   ) as StudentProfile | null;
 
   const cartCount = cart.reduce((sum, item) => sum + item.qty, 0);
+
   const itemTotal = cart.reduce(
     (sum, item) => sum + item.price * item.qty,
     0
@@ -1247,6 +1189,94 @@ function DashboardPage() {
     setCart([]);
   };
 
+  // Issue a container through Flask backend
+  const issueContainer = async () => {
+    if (!student?.studentId) {
+      setContainerError(
+        'Student record not found. Please sign out and sign in again, or register again if needed.'
+      );
+      return;
+    }
+
+    if (containerCode) {
+      setContainerError(
+        'A container is already assigned to this account.'
+      );
+      return;
+    }
+
+    try {
+      setContainerLoading(true);
+      setContainerError('');
+
+      const result = await apiRequest('/containers/issue', {
+        method: 'POST',
+        body: JSON.stringify({
+          student_id: student.studentId,
+        }),
+      });
+
+      const updatedAccount = {
+        ...student,
+        containerCode: result.container_code,
+        qrUrl:
+          result.qr_url ||
+          `http://127.0.0.1:5000${result.qr_code}`,
+      };
+
+      localStorage.setItem(
+        'foodloop_account',
+        JSON.stringify(updatedAccount)
+      );
+
+      setContainerCode(result.container_code);
+      setContainerStatus(result.status || 'Issued');
+    } catch (error) {
+      setContainerError(
+        error instanceof Error
+          ? error.message
+          : 'Container could not be issued.'
+      );
+    } finally {
+      setContainerLoading(false);
+    }
+  };
+
+ useEffect(() => {
+  const loadContainer = async () => {
+    if (!student?.studentId) return;
+
+    try {
+      const containers = await apiRequest(
+        `/students/${student.studentId}/containers`
+      );
+
+      if (containers && containers.length > 0) {
+        const latestContainer = containers[containers.length - 1];
+
+        setContainerCode(latestContainer.container_code);
+        setContainerStatus(latestContainer.status);
+
+        const updatedAccount = {
+          ...student,
+          containerCode: latestContainer.container_code,
+          qrUrl: latestContainer.qr_url,
+        };
+
+        localStorage.setItem(
+          'foodloop_account',
+          JSON.stringify(updatedAccount)
+        );
+      }
+    } catch (error) {
+      console.error('Could not load container:', error);
+    }
+  };
+
+  loadContainer();
+}, [student?.studentId]);
+
+  // QR scanner
   const scannerRef = useRef<Html5Qrcode | null>(null);
   const scannedCodes = useRef<Set<string>>(new Set());
 
@@ -1269,34 +1299,73 @@ function DashboardPage() {
           scannerRef.current = null;
           setScannerActive(false);
 
-          if (scannedCodes.current.has(decodedText)) {
+          const scannedCode = decodedText.trim();
+
+          if (scannedCodes.current.has(scannedCode)) {
             setScanMessage(
-              'This QR code has already been scanned in this demo.'
+              'This container has already been scanned in this session.'
             );
             return;
           }
 
-          scannedCodes.current.add(decodedText);
+          try {
+            const verification = await apiRequest(
+              `/containers/verify/${encodeURIComponent(scannedCode)}`
+            );
 
-          setScanMessage(`Container QR scanned: ${decodedText}`);
+            if (!verification?.valid) {
+              setScanMessage(
+                verification?.message || 'This QR code is not valid.'
+              );
+              return;
+            }
 
-          setRewardPoints(points => points + 50);
-          setTotalEarned(points => points + 50);
-          setReturnedContainers(count => count + 1);
+            if (verification.status === 'Returned') {
+              setScanMessage(
+                'This container has already been returned.'
+              );
+              return;
+            }
 
-          setReturnHistory(items => [
-            {
-              id: decodedText,
-              date: new Date().toLocaleString(),
-              points: 50,
-            },
-            ...items,
-          ]);
+            await apiRequest(
+              `/containers/${encodeURIComponent(scannedCode)}/status`,
+              {
+                method: 'PUT',
+                body: JSON.stringify({ status: 'Returned' }),
+              }
+            );
 
-          setTransactions(items => [
-            '+50 points · Container return',
-            ...items,
-          ]);
+            scannedCodes.current.add(scannedCode);
+
+            setScanMessage(
+              `Container ${scannedCode} returned successfully!`
+            );
+
+            setContainerStatus('Returned');
+            setRewardPoints(points => points + 50);
+            setTotalEarned(points => points + 50);
+            setReturnedContainers(count => count + 1);
+
+            setReturnHistory(items => [
+              {
+                id: scannedCode,
+                date: new Date().toLocaleString(),
+                points: 50,
+              },
+              ...items,
+            ]);
+
+            setTransactions(items => [
+              '+50 points · Container return',
+              ...items,
+            ]);
+          } catch (error) {
+            setScanMessage(
+              error instanceof Error
+                ? error.message
+                : 'Could not verify this QR code with the server.'
+            );
+          }
         },
 
         () => {}
@@ -1383,147 +1452,210 @@ function DashboardPage() {
     },
   ];
 
-  return (
-    <>
-      <div id="top" />
+  return (    <div className="dashboard-page">
       <Header />
 
-      <main className="dashboard-page">
-        <div className="container dashboard-container">
+      <main className="container section-pad">
+        <div className="dashboard-heading">
+          <div>
+            <Eyebrow>Student dashboard</Eyebrow>
+            <h1>
+              Welcome back,{' '}
+              {student?.firstName || 'Student'}!
+            </h1>
+            <p>Manage your orders, containers and rewards.</p>
+          </div>
 
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-            <Link to="/" className="back-link">
-              <ArrowRight size={16} /> Back to FoodLoop
-            </Link>
+          <button
+            className="button button-dark"
+            onClick={() => {
+              localStorage.removeItem('foodloop_session');
+              navigate('/signin');
+            }}
+          >
+            Sign Out
+          </button>
+        </div>
 
-            <button
-              className="reward-redeem-button"
-              onClick={() => {
-                localStorage.removeItem('foodloop_session');
-                navigate('/signin');
-              }}
-            >
-              Sign Out
+        {notice && (
+          <div className="dashboard-notice">
+            {notice}
+            <button onClick={() => setNotice('')}>
+              <X size={16} />
             </button>
           </div>
+        )}
 
-          <div className="dashboard-title">
-            <Eyebrow>Your campus, your loop</Eyebrow>
-            <h1>A little good<br /><span>goes around.</span></h1>
-            <p>
-              Welcome{student ? `, ${student.firstName}` : ''}!
-              Your FoodLoop student dashboard — one place to see what’s next.
-            </p>
-          </div>
+        <div className="dashboard-grid">
+          <MetricCard
+            title="Available points"
+            icon={WalletCards}
+            value={rewardPoints}
+            text="Points available to redeem"
+          />
 
-          <div className="preview-banner">
-            <span className="preview-dot" />
+          <MetricCard
+            title="Containers returned"
+            icon={Recycle}
+            value={returnedContainers}
+            text="Successful returns"
+          />
+
+          <MetricCard
+            title="Points earned"
+            icon={Trophy}
+            value={totalEarned}
+            text="Total points collected"
+          />
+
+          <MetricCard
+            title="Points redeemed"
+            icon={Gift}
+            value={totalRedeemed}
+            text="Points used for rewards"
+          />
+        </div>
+
+        <section className="dashboard-panel">
+          <div className="dashboard-section-heading">
             <div>
-              <strong>FoodLoop Demo</strong>
-              <span>Explore your reusable packaging experience.</span>
+              <Eyebrow>Your FoodLoop profile</Eyebrow>
+              <h2>Student details</h2>
             </div>
           </div>
 
-          <nav className="dashboard-nav" aria-label="Student dashboard">
-            <span className="dash-nav-label">YOUR FOODLOOP</span>
-            {dashboardLinks.map(({ id, label, icon: Icon }) => (
-              <a className="dash-nav-link" href={`#${id}`} key={id}>
-                <Icon size={16} />
-                {label}
-                <ChevronRight size={14} />
-              </a>
-            ))}
-          </nav>
+          <div className="profile-details">
+            <p>
+              <strong>Name:</strong>{' '}
+              {student?.firstName} {student?.lastName}
+            </p>
 
-          <div className="dashboard-grid">
-            <MetricCard
-              title="REWARD POINTS"
-              icon={WalletCards}
-              text="Your available FoodLoop points."
-              value={rewardPoints}
-            />
-            <MetricCard
-              title="ACTIVE ORDERS"
-              icon={ShoppingBag}
-              text="Your FoodLoop demo orders."
-              value={orderPlaced ? 1 : 0}
-            />
-            <MetricCard
-              title="CONTAINERS RETURNED"
-              icon={Recycle}
-              text="Successful returns in this demo."
-              value={returnedContainers}
-            />
+            <p>
+              <strong>Email:</strong> {student?.email}
+            </p>
+
+            <p>
+              <strong>College:</strong> {student?.college}
+            </p>
+
+            <p>
+              <strong>Campus:</strong> {student?.campus}
+            </p>
+
+            <p>
+              <strong>Collection point:</strong>{' '}
+              {student?.collectionPoint}
+            </p>
+          </div>
+        </section>
+
+        <section id="menu-order" className="dashboard-panel">
+          <div className="dashboard-section-heading">
+            <div>
+              <Eyebrow>Campus food</Eyebrow>
+              <h2>Order your favourite meal</h2>
+            </div>
+
+            <span className="dashboard-badge">
+              {cartCount} items in cart
+            </span>
           </div>
 
-          <section className="dashboard-panels">
+          <div className="checkout-field">
+            <label>Select restaurant</label>
 
-            {/* FOOD MENU AND ORDER */}
-            <article id="menu-order" className="dashboard-panel checkout-panel">
-              <span className="dashboard-panel-icon"><Utensils size={19} /></span>
-              <span className="benefit-kicker">01 / CAMPUS MENU</span>
-              <h2>Order from the menu</h2>
-              <p>Choose your meal and add it to your cart. Prices are demo values.</p>
+            <select
+              value={restaurant}
+              onChange={event => setRestaurant(event.target.value)}
+            >
+              <option>Campus Cafe</option>
+              <option>Food Court</option>
+              <option>Green Kitchen</option>
+            </select>
+          </div>
 
-              <div className="reward-list">
-                {menuItems.map(item => (
-                  <div className="reward-option" key={item.name}>
-                    <span className="reward-option-icon"><Utensils size={20} /></span>
-                    <div className="reward-option-info">
-                      <strong>{item.name}</strong>
-                      <p>{item.description}</p>
-                      <span>₹{item.price}</span>
-                    </div>
+          <div className="menu-grid">
+            {menuItems.map(item => (
+              <article className="menu-card" key={item.name}>
+                <img src={item.image} alt={item.name} />
+
+                <div className="menu-card-content">
+                  <span className="menu-category">
+                    {item.category}
+                  </span>
+
+                  <h3>{item.name}</h3>
+                  <p>{item.description}</p>
+
+                  <div className="menu-card-footer">
+                    <strong>₹{item.price}</strong>
+
                     <button
-                      className="reward-redeem-button"
-                      onClick={() => addToCart(item.name, item.price)}
+                      className="button button-dark"
+                      onClick={() => {
+                        
+                        addToCart(item.name, item.price);
+                      }}
                     >
-                      Add
+                      Add +
                     </button>
                   </div>
-                ))}
-              </div>
+                </div>
+              </article>
+            ))}
+          </div>
 
-              <h3 style={{ marginTop: 24 }}>Your cart ({cartCount})</h3>
+          {cart.length > 0 && (
+            <div id="checkout" className="checkout-summary">
+              <h3>Your cart</h3>
 
-              {cart.length === 0 ? (
-                <p>Your cart is empty.</p>
-              ) : (
-                cart.map(item => (
-                  <div
-                    className="transaction-row"
-                    key={item.name}
-                    style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}
-                  >
-                    <span>{item.name} · ₹{item.price}</span>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <button onClick={() => changeQuantity(item.name, -1)}>−</button>
-                      <strong>{item.qty}</strong>
-                      <button onClick={() => changeQuantity(item.name, 1)}>+</button>
-                    </div>
+              {cart.map(item => (
+                <div className="cart-item" key={item.name}>
+                  <div>
+                    <strong>{item.name}</strong>
+                    <p>₹{item.price} each</p>
                   </div>
-                ))
-              )}
 
-              <div className="wallet-history">
-                <h3>Order price details</h3>
-                <div className="transaction-row">Item total: ₹{itemTotal}</div>
-                <div className="transaction-row">Reusable packaging: ₹{packagingFee}</div>
-                <div className="transaction-row">Delivery fee: ₹{deliveryFee}</div>
-                <strong style={{ display: 'block', marginTop: 10 }}>
-                  Total payable: ₹{orderTotal}
-                </strong>
-              </div>
+                  <div className="quantity-controls">
+                    <button
+                      onClick={() => changeQuantity(item.name, -1)}
+                    >
+                      −
+                    </button>
 
-              <div className="checkout-field" style={{ marginTop: 18 }}>
-                <label htmlFor="payment-method">Payment method</label>
+                    <span>{item.qty}</span>
+
+                    <button
+                      onClick={() => changeQuantity(item.name, 1)}
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <strong>₹{item.price * item.qty}</strong>
+                </div>
+              ))}
+
+              <hr />
+
+              <p>Food total: ₹{itemTotal}</p>
+              <p>Reusable packaging: ₹{packagingFee}</p>
+              <p>Delivery fee: ₹{deliveryFee}</p>
+
+              <h3>Total: ₹{orderTotal}</h3>
+
+              <div className="checkout-field">
+                <label>Payment method</label>
+
                 <select
-                  id="payment-method"
                   value={paymentMethod}
-                  onChange={e => setPaymentMethod(e.target.value)}
+                  onChange={event =>
+                    setPaymentMethod(event.target.value)
+                  }
                 >
                   <option>Cash on Delivery</option>
-                  <option>Online Payment</option>
+                  <option>UPI</option>
+                  <option>Card</option>
                 </select>
               </div>
 
@@ -1531,372 +1663,312 @@ function DashboardPage() {
                 className="button button-dark checkout-button"
                 onClick={placeFoodOrder}
               >
-                Place Order · ₹{orderTotal}
+                Place Order
               </button>
-
-              {orderMessage && (
-                <div className="order-success">
-                  <div>
-                    <strong>Order update</strong>
-                    <p>{orderMessage}</p>
-                  </div>
-                </div>
-              )}
-            </article>
-
-            {/* CHECKOUT */}
-            <article id="checkout" className="dashboard-panel checkout-panel">
-              <span className="dashboard-panel-icon"><ShoppingBag size={19} /></span>
-              <span className="benefit-kicker">02 / CHECKOUT</span>
-              <h2>Order your meal</h2>
-              <p>Select your restaurant and meal to place a demo order.</p>
-
-              <div className="checkout-form">
-                <div className="checkout-field">
-                  <label htmlFor="restaurant">Choose restaurant</label>
-                  <select
-                    id="restaurant"
-                    value={restaurant}
-                    onChange={e => {
-                      setRestaurant(e.target.value);
-                      setOrderPlaced(false);
-                    }}
-                  >
-                    <option>Campus Cafe</option>
-                    <option>Green Bowl Kitchen</option>
-                    <option>Food Court Express</option>
-                  </select>
-                </div>
-
-                <div className="checkout-field">
-                  <label htmlFor="meal">Choose your meal</label>
-                  <select
-                    id="meal"
-                    value={meal}
-                    onChange={e => {
-                      setMeal(e.target.value);
-                      setOrderPlaced(false);
-                    }}
-                  >
-                    <option>Veg Rice Bowl</option>
-                    <option>Paneer Wrap</option>
-                    <option>Classic Sandwich</option>
-                    <option>Fresh Salad Bowl</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="packaging-info">
-                <Recycle size={18} />
-                <div>
-                  <strong>Reusable FoodLoop packaging</strong>
-                  <span>Your meal comes in a reusable container.</span>
-                </div>
-              </div>
-
-              <button
-                className="button button-dark checkout-button"
-                onClick={() => setOrderPlaced(true)}
-              >
-                Place demo order <ArrowRight size={17} />
-              </button>
-
-              {orderPlaced && (
-                <div className="order-success">
-                  <span className="success-icon"><Check size={20} /></span>
-                  <div>
-                    <strong>Order placed successfully!</strong>
-                    <p>{meal} from {restaurant}</p>
-                    <span>
-                      Your meal will be served in a reusable FoodLoop container.
-                    </span>
-                  </div>
-                </div>
-              )}
-            </article>
-
-            {/* RETURN CONTAINER */}
-            <article id="return-container" className="dashboard-panel">
-              <span className="dashboard-panel-icon"><Recycle size={19} /></span>
-              <span className="benefit-kicker">03 / RETURN CONTAINER</span>
-              <h2>Return a container</h2>
-              <p>
-                Scan the QR code on your FoodLoop container to complete your return.
-              </p>
-
-              <div
-                id="foodloop-qr-reader"
-                style={{ width: '100%', marginTop: 15 }}
-              />
-
-              {!scannerActive ? (
-                <button
-                  className="button button-dark checkout-button"
-                  onClick={startQrScanner}
-                >
-                  <Recycle size={17} /> Scan QR Code
-                </button>
-              ) : (
-                <button
-                  className="button button-dark checkout-button"
-                  onClick={stopQrScanner}
-                >
-                  Stop Scanner
-                </button>
-              )}
-
-              {scanMessage && (
-                <div className="order-success" style={{ marginTop: 15 }}>
-                  <span className="success-icon"><Check size={20} /></span>
-                  <div>
-                    <strong>Return scan result</strong>
-                    <p>{scanMessage}</p>
-                    <span>Demo reward: 50 points for a new QR code.</span>
-                  </div>
-                </div>
-              )}
-            </article>
-
-            {/* FOODLOOP WALLET */}
-            <article id="rewards" className="dashboard-panel">
-              <span className="dashboard-panel-icon"><WalletCards size={19} /></span>
-              <span className="benefit-kicker">04 / FOODLOOP WALLET</span>
-              <h2>Your rewards wallet</h2>
-              <p>Your points balance and reward activity, all in one place.</p>
-
-              <div className="wallet-balance">
-                <span>AVAILABLE BALANCE</span>
-                <div className="wallet-points">
-                  {rewardPoints} <small>pts</small>
-                </div>
-                <span className="wallet-caption">
-                  Keep returning containers to earn more.
-                </span>
-              </div>
-
-              <div className="wallet-stats">
-                <div>
-                  <strong>{totalEarned}</strong>
-                  <span>Total earned</span>
-                </div>
-                <div>
-                  <strong>{totalRedeemed}</strong>
-                  <span>Total redeemed</span>
-                </div>
-              </div>
-
-              <div className="wallet-history">
-                <h3><History size={16} /> Recent activity</h3>
-                {transactions.length === 0 ? (
-                  <p>No transactions yet. Return a container to get started!</p>
-                ) : (
-                  transactions.slice(0, 5).map((item, index) => (
-                    <div className="transaction-row" key={`${item}-${index}`}>
-                      <span>{item}</span>
-                    </div>
-                  ))
-                )}
-              </div>
-            </article>
-
-            {/* REDEEM REWARDS */}
-            <article className="dashboard-panel">
-              <span className="dashboard-panel-icon"><Gift size={19} /></span>
-              <span className="benefit-kicker">05 / REDEEM REWARDS</span>
-              <h2>Choose your reward</h2>
-              <p>Use your earned points to unlock exciting campus food offers.</p>
-
-              {notice && (
-                <div className="reward-notice" role="status">{notice}</div>
-              )}
-
-              <div className="reward-list">
-                {rewardOptions.map(({ id, title, description, points, icon: Icon }) => {
-                  const redeemed = redeemedRewards.includes(title);
-                  const canRedeem = rewardPoints >= points;
-
-                  return (
-                    <div className="reward-option" key={id}>
-                      <span className="reward-option-icon"><Icon size={20} /></span>
-                      <div className="reward-option-info">
-                        <strong>{title}</strong>
-                        <p>{description}</p>
-                        <span>{points} points</span>
-                      </div>
-                      <button
-                        className="reward-redeem-button"
-                        disabled={!canRedeem}
-                        onClick={() => redeemReward(rewardOptions[id - 1])}
-                      >
-                        {redeemed ? 'Redeem again' : canRedeem ? 'Redeem' : <><Lock size={12} /> Locked</>}
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </article>
-
-            {/* GREEN ACHIEVEMENTS */}
-            <article className="dashboard-panel">
-              <span className="dashboard-panel-icon"><Trophy size={19} /></span>
-              <span className="benefit-kicker">06 / GREEN ACHIEVEMENTS</span>
-              <h2>Your green milestones</h2>
-              <p>Every return brings you closer to becoming a FoodLoop champion.</p>
-
-              <div className="achievement-list">
-                {achievements.map(({ title, description, unlocked }) => {
-                  const target =
-                    title === 'First Return' ? 1 :
-                    title === 'Eco Starter' ? 5 : 10;
-
-                  const progress = Math.min(returnedContainers, target);
-
-                  const badgeImage =
-                    title === 'First Return'
-                      ? 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/267b.png'
-                      : title === 'Eco Starter'
-                      ? 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f331.png'
-                      : 'https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f3c6.png';
-
-                  return (
-                    <div
-                      className={`achievement-item ${unlocked ? 'unlocked' : 'locked'}`}
-                      key={title}
-                    >
-                      <span className="achievement-icon">
-                        <img src={badgeImage} alt={`${title} badge`} />
-                        {!unlocked && (
-                          <span className="badge-lock">
-                            <Lock size={13} />
-                          </span>
-                        )}
-                      </span>
-
-                      <div className="achievement-details">
-                        <div className="achievement-heading">
-                          <strong>{title}</strong>
-                          <span>{unlocked ? 'Unlocked' : `${progress}/${target}`}</span>
-                        </div>
-                        <p>{description}</p>
-                        <div className="achievement-progress">
-                          <span style={{ width: `${(progress / target) * 100}%` }} />
-                        </div>
-                      </div>
-
-                      {unlocked && <Check size={17} className="achievement-check" />}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <span className="preview-state">
-                {achievements.filter(item => item.unlocked).length} of 3 achievements unlocked
-              </span>
-            </article>
-
-            {/* ASSIGNED CONTAINER */}
-            <article id="assigned-container" className="dashboard-panel">
-              <span className="dashboard-panel-icon"><Box size={19} /></span>
-              <span className="benefit-kicker">07 / MY CONTAINER</span>
-              <h2>Assigned container details</h2>
-              <p>Your reusable packaging information.</p>
-
-              <div className="wallet-balance">
-                <span>DEMO CONTAINER ID</span>
-                <div className="wallet-points" style={{ fontSize: 25 }}>
-                  FL-CON-001
-                </div>
-                <span className="wallet-caption">
-                  Status: {returnedContainers > 0 ? 'Return recorded in demo' : 'Assigned to you'}
-                </span>
-              </div>
-
-              <div className="transaction-row">
-                Student: {student ? `${student.firstName} ${student.lastName}` : 'Demo student'}
-              </div>
-              <div className="transaction-row">
-                Campus: {student?.campus || 'Your registered campus'}
-              </div>
-            </article>
-
-            {/* RETURN INSTRUCTIONS */}
-            <article id="return-instructions" className="dashboard-panel">
-              <span className="dashboard-panel-icon"><MapPin size={19} /></span>
-              <span className="benefit-kicker">08 / RETURN GUIDE</span>
-              <h2>How to return your container</h2>
-              <p>Follow these steps after finishing your meal.</p>
-
-              <ol style={{ paddingLeft: 20, lineHeight: 1.9 }}>
-                <li>Empty the reusable container.</li>
-                <li>Keep the QR label visible and undamaged.</li>
-                <li>Visit your assigned campus collection point.</li>
-                <li>Scan the QR code using the Return Container section.</li>
-                <li>Wait for return confirmation and reward points.</li>
-              </ol>
-
-              <div className="packaging-info">
-                <MapPin size={18} />
-                <div>
-                  <strong>{student?.collectionPoint || 'Central Food Court'}</strong>
-                  <span>Your selected campus collection point.</span>
-                </div>
-              </div>
-            </article>
-
-            {/* RETURN HISTORY */}
-            <article id="return-history" className="dashboard-panel">
-              <span className="dashboard-panel-icon"><History size={19} /></span>
-              <span className="benefit-kicker">09 / RETURN HISTORY</span>
-              <h2>Your container returns</h2>
-              <p>Track the containers you have returned.</p>
-
-              {returnHistory.length === 0 ? (
-                <p>No returns recorded yet. Scan a container QR code to get started.</p>
-              ) : (
-                returnHistory.map((item, index) => (
-                  <div className="transaction-row" key={`${item.id}-${index}`}>
-                    <strong>{item.id}</strong>
-                    <p>{item.date}</p>
-                    <span>Returned · +{item.points} points</span>
-                  </div>
-                ))
-              )}
-            </article>
-
-            {/* IMPACT */}
-            <article id="impact" className="dashboard-panel">
-              <span className="dashboard-panel-icon"><Leaf size={19} /></span>
-              <span className="benefit-kicker">10 / YOUR IMPACT</span>
-              <h2>Impact, one loop at a time</h2>
-              <p>Your returns help keep reusable packaging in circulation.</p>
-              <div className="no-data">{returnedContainers}</div>
-              <span className="preview-state">Containers returned in this demo.</span>
-            </article>
-
-          </section>
-
-          <section className="dashboard-next">
-            <div className="next-icon"><MapPin size={21} /></div>
-            <div>
-              <span className="benefit-kicker">READY WHEN YOUR CAMPUS IS</span>
-              <h2>Your next step? Spot a collection point.</h2>
-              <p>Return your empty container at a designated campus collection point.</p>
             </div>
-            <Link to="/#how-it-works" className="text-link">
-              How it works <ArrowUpRight size={16} />
-            </Link>
-          </section>
+          )}
 
-          <div className="dashboard-footnote">
-            <ShieldCheck size={16} />
-            QR validation, wallet and rewards are frontend features. Backend integration will come next.
+          {orderMessage && (
+            <p className="dashboard-notice">{orderMessage}</p>
+          )}
+
+          {orderPlaced && (
+            <p className="success-message">
+              Your demo order has been placed successfully!
+            </p>
+          )}
+        </section>
+
+        <section
+          id="assigned-container"
+          className="dashboard-panel"
+        >
+          <div className="dashboard-section-heading">
+            <div>
+              <Eyebrow>Reusable packaging</Eyebrow>
+              <h2>My container</h2>
+            </div>
+
+            <span className="dashboard-badge">
+              {containerStatus}
+            </span>
           </div>
 
-        </div>
+          {!containerCode ? (
+            <>
+              <p>
+                You don't have a container assigned yet. Request one
+                to get your unique container ID and QR code.
+              </p>
+
+              <button
+                className="button button-dark"
+                disabled={containerLoading}
+                onClick={issueContainer}
+              >
+                {containerLoading
+                  ? 'Assigning container...'
+                  : 'Get My Container'}
+                <ArrowRight size={17} />
+              </button>
+            </>
+          ) : (
+            <div className="container-details">
+              <div>
+                <h3>Container assigned!</h3>
+
+                <p>
+                  <strong>Container ID:</strong> {containerCode}
+                </p>
+
+                <p>
+                  <strong>Status:</strong> {containerStatus}
+                </p>
+              </div>
+
+              {student?.qrUrl && (
+                <div className="qr-display">
+                  <img
+                    src={student.qrUrl}
+                    alt="Your FoodLoop container QR code"
+                    style={{
+                      width: 190,
+                      height: 190,
+                      objectFit: 'contain',
+                    }}
+                  />
+
+                  <p>Scan this QR code at the collection point.</p>
+                </div>
+              )}
+            </div>
+          )}
+
+          {containerError && (
+            <p role="alert" style={{ color: '#b42318' }}>
+              {containerError}
+            </p>
+          )}
+        </section>
+
+        <section
+          id="return-container"
+          className="dashboard-panel"
+        >
+          <div className="dashboard-section-heading">
+            <div>
+              <Eyebrow>Complete your loop</Eyebrow>
+              <h2>Return your container</h2>
+            </div>
+
+            <Recycle size={26} />
+          </div>
+
+          <p>
+            Visit a designated campus collection point and scan the
+            QR code on your reusable container.
+          </p>
+
+          <div
+            id="foodloop-qr-reader"
+            style={{
+              width: '100%',
+              maxWidth: 420,
+              margin: '20px auto',
+            }}
+          />
+
+          {!scannerActive ? (
+            <button
+              className="button button-dark"
+              onClick={startQrScanner}
+            >
+              <Recycle size={17} />
+              Start QR Scanner
+            </button>
+          ) : (
+            <button
+              className="button button-dark"
+              onClick={stopQrScanner}
+            >
+              Stop Scanner
+            </button>
+          )}
+
+          {scanMessage && (
+            <p className="dashboard-notice">
+              {scanMessage}
+            </p>
+          )}
+
+          <p className="reward-hint">
+            Earn 50 demo reward points for a successful container return.
+          </p>
+        </section>
+
+        <section id="rewards" className="dashboard-panel">
+          <div className="dashboard-section-heading">
+            <div>
+              <Eyebrow>Your rewards</Eyebrow>
+              <h2>Redeem your points</h2>
+            </div>
+
+            <div className="points-display">
+              <WalletCards size={20} />
+              {rewardPoints} points
+            </div>
+          </div>
+
+          <div className="rewards-grid">
+            {rewardOptions.map(reward => {
+              const Icon = reward.icon;
+
+              return (
+                <article className="reward-card" key={reward.id}>
+                  <Icon size={27} />
+
+                  <h3>{reward.title}</h3>
+                  <p>{reward.description}</p>
+
+                  <strong>{reward.points} points</strong>
+
+                  <button
+                    className="button button-dark"
+                    disabled={rewardPoints < reward.points}
+                    onClick={() => redeemReward(reward)}
+                  >
+                    {rewardPoints >= reward.points
+                      ? 'Redeem reward'
+                      : 'Not enough points'}
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+
+          {redeemedRewards.length > 0 && (
+            <div>
+              <h3>Redeemed rewards</h3>
+
+              {redeemedRewards.map((reward, index) => (
+                <p key={`${reward}-${index}`}>
+                  <Check size={15} /> {reward}
+                </p>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section id="return-history" className="dashboard-panel">
+          <div className="dashboard-section-heading">
+            <div>
+              <Eyebrow>Your activity</Eyebrow>
+              <h2>Return history</h2>
+            </div>
+
+            <History size={24} />
+          </div>
+
+          {returnHistory.length === 0 ? (
+            <p>No container returns recorded in this session yet.</p>
+          ) : (
+            <div className="history-list">
+              {returnHistory.map((item, index) => (
+                <div
+                  className="history-item"
+                  key={`${item.id}-${index}`}
+                >
+                  <div>
+                    <strong>{item.id}</strong>
+                    <p>{item.date}</p>
+                  </div>
+
+                  <span>+{item.points} points</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <section id="impact" className="dashboard-panel">
+          <div className="dashboard-section-heading">
+            <div>
+              <Eyebrow>Your contribution</Eyebrow>
+              <h2>My impact</h2>
+            </div>
+
+            <Leaf size={24} />
+          </div>
+
+          <div className="dashboard-grid">
+            <MetricCard
+              title="Returns completed"
+              icon={Recycle}
+              value={returnedContainers}
+              text="Containers returned"
+            />
+
+            <MetricCard
+              title="Points earned"
+              icon={Trophy}
+              value={totalEarned}
+              text="Reward points earned"
+            />
+          </div>
+
+          <h3>Achievements</h3>
+
+          <div className="rewards-grid">
+            {achievements.map(achievement => {
+              const Icon = achievement.icon;
+
+              return (
+                <article
+                  className="reward-card"
+                  key={achievement.title}
+                >
+                  <Icon size={26} />
+
+                  <h3>{achievement.title}</h3>
+                  <p>{achievement.description}</p>
+
+                  {achievement.unlocked ? (
+                    <span className="success-message">
+                      <Check size={15} /> Unlocked
+                    </span>
+                  ) : (
+                    <span>
+                      <Lock size={15} /> Locked
+                    </span>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section className="dashboard-panel">
+          <div className="dashboard-section-heading">
+            <div>
+              <Eyebrow>Recent activity</Eyebrow>
+              <h2>Points transactions</h2>
+            </div>
+          </div>
+
+          {transactions.length === 0 ? (
+            <p>No transactions yet.</p>
+          ) : (
+            transactions.map((transaction, index) => (
+              <p key={`${transaction}-${index}`}>
+                {transaction}
+              </p>
+            ))
+          )}
+        </section>
       </main>
 
       <Footer />
-    </>
+    </div>
   );
 }
 
@@ -1904,31 +1976,53 @@ function ProtectedDashboard() {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (localStorage.getItem('foodloop_session') !== 'true') {
-      navigate('/signin');
+    const session = localStorage.getItem('foodloop_session');
+    const account = localStorage.getItem('foodloop_account');
+
+    if (session !== 'true' || !account) {
+      navigate('/signin', { replace: true });
     }
   }, [navigate]);
 
-  if (localStorage.getItem('foodloop_session') !== 'true') {
+  if (
+    localStorage.getItem('foodloop_session') !== 'true' ||
+    !localStorage.getItem('foodloop_account')
+  ) {
     return null;
   }
 
   return <DashboardPage />;
 }
 
-export default function App() {
+function App() {
   return (
     <BrowserRouter>
       <Routes>
         <Route path="/" element={<LandingPage />} />
+
         <Route path="/signup" element={<SignUpPage />} />
+
         <Route path="/signin" element={<SignInPage />} />
-        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-        <Route path="/dashboard" element={<ProtectedDashboard />} />
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPasswordPage />}
+        />
+
+        <Route
+          path="/dashboard"
+          element={<ProtectedDashboard />}
+        />
+
         <Route path="/admin" element={<AdminPage />} />
+
+        <Route
+          path="*"
+          element={<LandingPage />}
+        />
       </Routes>
     </BrowserRouter>
   );
 }
 
-
+export default App;
