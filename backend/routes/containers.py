@@ -48,11 +48,11 @@ def issue_container():
         action="Issued"
     ))
 
-    try:
-    db.session.commit()
-except Exception:
-    db.session.rollback()
-    return jsonify({"error": "Container issuance failed"}), 500
+        try:
+        db.session.commit()
+    except Exception:
+        db.session.rollback()
+        return jsonify({"error": "Container issuance failed"}), 500
 
     return jsonify({
         "message": "Container issued successfully",
