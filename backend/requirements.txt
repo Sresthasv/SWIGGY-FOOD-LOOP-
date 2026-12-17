@@ -1,4 +1,7 @@
+
 Flask
 Flask-SQLAlchemy
 qrcode[pil]
 Flask-CORS
+mcp
+
