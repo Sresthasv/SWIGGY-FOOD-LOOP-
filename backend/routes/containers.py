@@ -10,6 +10,7 @@ containers_bp = Blueprint("containers", __name__)
 def issue_container():
     data = request.get_json(silent=True) or {}
     student_id = data.get("student_id")
+    order_id = data.get("order_id")
 
     if not student_id:
         return jsonify({"error": "Student ID is required"}), 400
@@ -24,12 +25,13 @@ def issue_container():
     qr_path = f"qr_codes/{code}.png"
     qrcode.make(code).save(qr_path)
 
-    container = Container(
-        container_code=code,
-        student_id=student.id,
-        qr_code=qr_path,
-        status="Issued"
-    )
+   container = Container(
+    container_code=code,
+    student_id=student.id,
+    qr_code=qr_path,
+    status="Issued",
+    order_id=order_id
+)
 
     db.session.add(container)
     db.session.flush()
@@ -79,7 +81,20 @@ def update_status(code):
     if not container:
         return jsonify({"error": "Container not found"}), 404
 
-    container.status = new_status
+valid_transitions = {
+    "Issued": ["In Use"],
+    "In Use": ["Returned"],
+    "Returned": ["Sanitized"],
+    "Sanitized": ["Ready for Reuse"],
+    "Ready for Reuse": ["Issued"]
+}
+
+if new_status not in valid_transitions.get(container.status, []):
+    return jsonify({
+        "error": f"Cannot change status from {container.status} to {new_status}"
+    }), 400
+
+container.status = new_status
     db.session.add(Transaction(
         container_id=container.id,
         action=new_status
