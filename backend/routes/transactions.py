@@ -1,17 +1,23 @@
 
 from flask import Blueprint, jsonify
-from models import db, Transaction, Container
+from models import db, Transaction, Container, CollectionPoint
 
 transactions_bp = Blueprint("transactions", __name__)
 
 
-# Get all container transactions
 @transactions_bp.route("/transactions", methods=["GET"])
 def get_transactions():
 
     transactions = (
-        db.session.query(Transaction, Container)
-        .join(Container, Transaction.container_id == Container.id)
+        db.session.query(Transaction, Container, CollectionPoint)
+        .join(
+            Container,
+            Transaction.container_id == Container.id
+        )
+        .outerjoin(
+            CollectionPoint,
+            Transaction.point_id == CollectionPoint.id
+        )
         .order_by(Transaction.timestamp.desc())
         .all()
     )
@@ -25,7 +31,11 @@ def get_transactions():
             "timestamp": (
                 transaction.timestamp.isoformat()
                 if transaction.timestamp else None
+            ),
+            "point_id": transaction.point_id,
+            "point_name": (
+                point.name if point else None
             )
         }
-        for transaction, container in transactions
+        for transaction, container, point in transactions
     ]), 200
