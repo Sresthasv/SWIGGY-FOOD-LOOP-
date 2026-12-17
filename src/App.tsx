@@ -1,4 +1,4 @@
-
+import AdminPage from './features/returns/AdminPage';
 import { useState, useRef, useEffect } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 import {
@@ -29,10 +29,7 @@ import {
   Trophy,
   History,
   Lock,
-  Heart,
-  Star,
-  Plus,
-  Minus,
+
 } from 'lucide-react';
 
 const steps = [
@@ -1928,6 +1925,7 @@ export default function App() {
         <Route path="/signin" element={<SignInPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/dashboard" element={<ProtectedDashboard />} />
+        <Route path="/admin" element={<AdminPage />} />
       </Routes>
     </BrowserRouter>
   );
