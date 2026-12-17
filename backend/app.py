@@ -5,6 +5,7 @@ from models import db, Container, Transaction
 from routes.students import students_bp
 from routes.containers import containers_bp
 from routes.transactions import transactions_bp
+from routes.swiggy import swiggy_bp
 
 import os
 
@@ -27,6 +28,7 @@ os.makedirs(QR_FOLDER, exist_ok=True)
 app.register_blueprint(students_bp)
 app.register_blueprint(containers_bp)
 app.register_blueprint(transactions_bp)
+app.register_blueprint(swiggy_bp)
 
 # Initialize database tables
 with app.app_context():
