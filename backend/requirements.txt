@@ -5,4 +5,5 @@ qrcode[pil]
 Flask-CORS
 mcp
 cryptography
+httpx
 
