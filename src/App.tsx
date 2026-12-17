@@ -404,6 +404,8 @@ function DashboardPage() {
   const [tools, setTools] = useState<{ name: string; description?: string }[]>([]);
   const [addresses, setAddresses] = useState<unknown[]>([]);
   const [mcpMessage, setMcpMessage] = useState('Connect your Swiggy account to load restaurants and menus.');
+  const [swiggyConnected, setSwiggyConnected] = useState(false);
+  const [connectionChecking, setConnectionChecking] = useState(true);
   const [loading, setLoading] = useState(false);
   const [scannerActive, setScannerActive] = useState(false);
   const [scanMessage, setScanMessage] = useState('');
@@ -413,6 +415,15 @@ function DashboardPage() {
   const scannerRef = useRef<Html5Qrcode | null>(null);
 
   const studentId = student?.studentId;
+  const connectSwiggy = () => {
+  if (!studentId) {
+    setMcpMessage('Please sign in to FoodLoop first.');
+    return;
+  }
+
+  window.location.href =
+    `http://127.0.0.1:5000/swiggy/connect/${studentId}`;
+};
   const cartCount = cart.reduce((sum, row) => sum + row.qty, 0);
   const cartTotal = cart.reduce((sum, row) => sum + Number(row.item.price || 0) * row.qty, 0);
 
@@ -435,21 +446,35 @@ function DashboardPage() {
     }
   };
 
-  const loadSwiggyTools = async () => {
-    if (!studentId) return;
-    setLoading(true);
-    setMcpMessage('Connecting to Swiggy Food MCP…');
-    try {
-      const result = await apiRequest(`/swiggy/tools/${studentId}`);
-      const available = result.tools || result.data || [];
-      setTools(available);
-      setMcpMessage('Swiggy MCP tools loaded. Fetch your addresses to begin.');
-    } catch (err) {
-      setMcpMessage(err instanceof Error ? err.message : 'Swiggy MCP is not connected yet.');
-    } finally {
-      setLoading(false);
-    }
-  };
+  
+const loadSwiggyTools = async () => {
+  if (!studentId) return;
+
+  setLoading(true);
+  setMcpMessage('Connecting to Swiggy Food MCP...');
+
+  try {
+    const result = await apiRequest(`/swiggy/tools/${studentId}`);
+    const available = result.tools || result.data || [];
+
+    setTools(available);
+    setSwiggyConnected(true);
+    setMcpMessage('Swiggy connected! Fetch your addresses to begin.');
+  } catch (err) {
+    setSwiggyConnected(false);
+    setTools([]);
+    setMcpMessage(
+      err instanceof Error
+        ? err.message
+        : 'Swiggy connection failed.'
+    );
+  } finally {
+    setLoading(false);
+    setConnectionChecking(false);
+  }
+};
+
+
 
   const callSwiggy = async (toolName: string, args: Record<string, unknown>) => {
     if (!studentId) throw new Error('Student account is missing.');
@@ -560,16 +585,41 @@ function DashboardPage() {
     setScannerActive(false);
   };
 
-  useEffect(() => {
-    loadContainers();
-    loadTransactions();
+  
+useEffect(() => {
+  const params = new URLSearchParams(window.location.search);
+  const swiggyStatus = params.get('swiggy');
+
+  if (swiggyStatus === 'connected') {
+    setSwiggyConnected(true);
+    setMcpMessage('Swiggy authorization successful. Loading tools...');
+    window.history.replaceState({}, '', '/dashboard');
+  } else if (swiggyStatus === 'error') {
+    setSwiggyConnected(false);
+    setMcpMessage(
+      params.get('message') || 'Swiggy connection failed.'
+    );
+    window.history.replaceState({}, '', '/dashboard');
+  }
+
+  loadContainers();
+  loadTransactions();
+
+  if (swiggyStatus === 'connected') {
     loadSwiggyTools();
-    return () => {
-      if (scannerRef.current) {
-        scannerRef.current.stop().then(() => scannerRef.current?.clear()).catch(() => {});
-      }
-    };
-  }, []);
+  } else {
+    setConnectionChecking(false);
+  }
+
+  return () => {
+    if (scannerRef.current) {
+      scannerRef.current.stop()
+        .then(() => scannerRef.current?.clear())
+        .catch(() => {});
+    }
+  };
+}, []);
+
 
   const signOut = () => {
     localStorage.removeItem('foodloop_session');
@@ -627,9 +677,34 @@ function DashboardPage() {
                 <ShieldCheck size={18} />
                 <div><strong>Swiggy connection</strong><span>{mcpMessage}</span></div>
               </div>
-              <button className="button button-dark checkout-button" disabled={loading} onClick={loadSwiggyTools}>
-                {loading ? 'Loading…' : 'Load Swiggy MCP tools'}
-              </button>
+             {!swiggyConnected ? (
+  <button
+    className="button button-dark checkout-button"
+    disabled={loading || connectionChecking}
+    onClick={connectSwiggy}
+  >
+    {connectionChecking ? 'Checking connection…' : 'Connect Swiggy account'}
+    <ArrowRight size={17} />
+  </button>
+) : (
+  <>
+    <div className="packaging-info">
+      <ShieldCheck size={18} />
+      <div>
+        <strong>Swiggy account connected</strong>
+        <span>Your account is authorized for FoodLoop.</span>
+      </div>
+    </div>
+
+    <button
+      className="button button-dark checkout-button"
+      disabled={loading}
+      onClick={loadSwiggyTools}
+    >
+      {loading ? 'Loading…' : 'Refresh Swiggy connection'}
+    </button>
+  </>
+)}
               <button className="button button-dark checkout-button" disabled={loading || !tools.length} onClick={fetchAddresses}>
                 Fetch Swiggy addresses
               </button>
