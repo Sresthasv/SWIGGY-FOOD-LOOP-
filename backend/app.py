@@ -17,7 +17,11 @@ if not app.secret_key:
     raise RuntimeError("FLASK_SECRET_KEY is not configured")
 
 # Enable communication with React frontend
-CORS(app)
+CORS(
+    app,
+    origins=["http://localhost:5173"],
+    supports_credentials=True
+)
 
 # Database configuration
 app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///foodloop.db"
