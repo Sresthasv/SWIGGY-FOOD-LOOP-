@@ -87,7 +87,7 @@ def verify_container(code):
         "valid": True,
         "container_code": code,
         "status": container.status,
-        "student_id": container.student_id
+        "student_id": container.student_id,
         "order_id": container.order_id
     })
 
