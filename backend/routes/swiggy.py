@@ -137,4 +137,4 @@ def swiggy_callback():
         db.session.rollback()
 
         return jsonify({
-            "error": "Unable to complete Swiggy connection"        }), 502
+            "error": "Unable to complete Swiggy connection"}), 502
