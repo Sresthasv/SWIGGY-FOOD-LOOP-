@@ -591,8 +591,7 @@ useEffect(() => {
   const swiggyStatus = params.get('swiggy');
 
   if (swiggyStatus === 'connected') {
-    setSwiggyConnected(true);
-    setMcpMessage('Swiggy authorization successful. Loading tools...');
+    setMcpMessage('Swiggy authorization returned. Verifying your connection...');
     window.history.replaceState({}, '', '/dashboard');
   } else if (swiggyStatus === 'error') {
     setSwiggyConnected(false);
