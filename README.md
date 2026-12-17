@@ -70,6 +70,23 @@ Open the local URL displayed in your terminal to access the frontend.
 ## 🔗 Backend Development
 
 The backend part of FoodLoop is being developed by our collaborators. Backend APIs, database integration, and server-side functionality will be incorporated as the development progresses.
+## FoodLoop Backend – Member 2
+
+Implemented the backend for the Swiggy FoodLoop prototype using Flask, SQLite and SQLAlchemy.
+
+### Features
+- Student registration API
+- Container issuance and unique ID generation
+- QR code generation and verification
+- Container status management
+- Transaction history tracking
+- Admin statistics API
+- SQLite database integration
+
+### Technologies
+Python, Flask, SQLite, Flask-SQLAlchemy, QRCode, Flask-CORS.
+
+Backend code is added in the `backend/` directory.
 
 ## 🌱 Our Goal
 
