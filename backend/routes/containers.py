@@ -117,6 +117,7 @@ def get_containers():
             "id": c.id,
             "container_code": c.container_code,
             "student_id": c.student_id,
+            "order_id": c.order_id,
             "status": c.status,
             "qr_code": c.qr_code
         }
