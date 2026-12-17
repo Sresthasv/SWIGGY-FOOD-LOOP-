@@ -1,3 +1,4 @@
+
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:5000";
 
@@ -14,10 +15,19 @@ export async function apiRequest(
   });
 
   const text = await response.text();
-const data = text ? JSON.parse(text) : {};
+
+  let data: any = {};
+
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { message: text || "Invalid server response" };
+  }
 
   if (!response.ok) {
-    throw new Error(data.error || data.message || "API request failed");
+    throw new Error(
+      data.error || data.message || "API request failed"
+    );
   }
 
   return data;
