@@ -25,8 +25,18 @@ class SwiggyMCPClient:
         if not connection:
             raise ValueError("Student has not connected Swiggy")
 
+        if not connection.access_token_encrypted:
+            raise ValueError("Swiggy access token is missing")
+
+        if not connection.expires_at:
+            raise ValueError("Swiggy token expiry information is missing")
+
         # Refresh the token shortly before it expires.
         if connection.expires_at <= datetime.utcnow() + timedelta(minutes=5):
+
+            if not connection.refresh_token_encrypted:
+                raise ValueError("Swiggy refresh token is missing")
+
             old_refresh_token = decrypt_token(
                 connection.refresh_token_encrypted
             )
@@ -56,7 +66,11 @@ class SwiggyMCPClient:
                 datetime.utcnow() + timedelta(seconds=expires_in)
             )
 
-            db.session.commit()
+            try:
+                db.session.commit()
+            except Exception:
+                db.session.rollback()
+                raise
 
         return decrypt_token(connection.access_token_encrypted)
 
@@ -104,8 +118,9 @@ class SwiggyMCPClient:
         )
 
     async def disconnect(self):
-        if self.exit_stack:
-            await self.exit_stack.aclose()
-
-        self.session = None
-        self.exit_stack = None
+        try:
+            if self.exit_stack:
+                await self.exit_stack.aclose()
+        finally:
+            self.session = None
+            self.exit_stack = None
