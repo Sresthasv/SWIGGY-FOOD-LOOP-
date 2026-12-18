@@ -1,6 +1,6 @@
 
 import os
-from cryptography.fernet import Fernet
+from cryptography.fernet import Fernet, InvalidToken
 
 
 def get_cipher():
@@ -11,7 +11,13 @@ def get_cipher():
             "Token encryption key is not configured"
         )
 
-    return Fernet(key.encode())
+    try:
+        return Fernet(key.encode())
+    except (ValueError, TypeError):
+        raise RuntimeError(
+            "Invalid token encryption key. "
+            "Configure a valid Fernet key."
+        )
 
 
 def encrypt_token(token):
@@ -31,6 +37,11 @@ def decrypt_token(encrypted_token):
 
     cipher = get_cipher()
 
-    return cipher.decrypt(
-        encrypted_token.encode()
-    ).decode()
+    try:
+        return cipher.decrypt(
+            encrypted_token.encode()
+        ).decode()
+    except InvalidToken:
+        raise ValueError(
+            "Unable to decrypt token. Check the encryption key."
+        )
