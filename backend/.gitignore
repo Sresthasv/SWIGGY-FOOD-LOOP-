@@ -1,0 +1,7 @@
+foodloop_env/
+__pycache__/
+*.pyc
+*.db
+instance/
+qr_codes/
+.env

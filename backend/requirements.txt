@@ -1,0 +1,9 @@
+
+Flask
+Flask-SQLAlchemy
+qrcode[pil]
+Flask-CORS
+mcp
+cryptography
+httpx
+python-dotenv
