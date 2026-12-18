@@ -233,7 +233,8 @@ async def fetch_tools(student_id):
         return [
             {
                 "name": tool.name,
-                "description": tool.description
+                "description": tool.description,
+                "inputSchema": tool.inputSchema
             }
             for tool in result.tools
         ]
