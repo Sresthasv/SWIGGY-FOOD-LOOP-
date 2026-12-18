@@ -279,6 +279,10 @@ def update_status(code):
         container.student_id = student.id
         container.order_id = order_id
 
+        if new_status == "Ready for Reuse":
+            container.student_id = None
+            container.order_id = None
+
     try:
         container.status = new_status
 
