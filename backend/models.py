@@ -10,6 +10,10 @@ class Student(db.Model):
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(120), unique=True, nullable=False)
 
+    # Stores a secure password hash, never the plain-text password.
+    # Nullable temporarily for compatibility with existing student records.
+    password_hash = db.Column(db.String(255), nullable=True)
+
     containers = db.relationship("Container", backref="student")
 
 
@@ -36,42 +40,28 @@ class CollectionPoint(db.Model):
 
 class Container(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
     container_code = db.Column(
-        db.String(50),
-        unique=True,
-        nullable=False
+        db.String(50), unique=True, nullable=False
     )
-
-    # Nullable so the admin can register inventory
-    # before assigning a container to a student.
     student_id = db.Column(
         db.Integer,
         db.ForeignKey("student.id"),
         nullable=True
     )
-
     order_id = db.Column(
-        db.String(100),
-        nullable=True,
-        index=True
+        db.String(100), nullable=True, index=True
     )
-
     status = db.Column(
         db.String(30),
         default="Ready for Reuse",
         nullable=False
     )
-
     qr_code = db.Column(db.String(200))
-
-    # Latest collection point associated with this container.
     point_id = db.Column(
         db.Integer,
         db.ForeignKey("collection_points.id"),
         nullable=True
     )
-
     issue_date = db.Column(
         db.DateTime,
         default=datetime.utcnow
@@ -80,25 +70,17 @@ class Container(db.Model):
 
 class Transaction(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-
     container_id = db.Column(
         db.Integer,
         db.ForeignKey("container.id"),
         nullable=False
     )
-
-    action = db.Column(
-        db.String(50),
-        nullable=False
-    )
-
-    # Collection point where the return was recorded.
+    action = db.Column(db.String(50), nullable=False)
     point_id = db.Column(
         db.Integer,
         db.ForeignKey("collection_points.id"),
         nullable=True
     )
-
     timestamp = db.Column(
         db.DateTime,
         default=datetime.utcnow
@@ -109,34 +91,16 @@ class SwiggyConnection(db.Model):
     __tablename__ = "swiggy_connections"
 
     id = db.Column(db.Integer, primary_key=True)
-
     student_id = db.Column(
         db.Integer,
         db.ForeignKey("student.id"),
         unique=True,
         nullable=False
     )
-
-    client_id = db.Column(
-        db.String(255),
-        nullable=False
-    )
-
-    access_token_encrypted = db.Column(
-        db.Text,
-        nullable=False
-    )
-
-    refresh_token_encrypted = db.Column(
-        db.Text,
-        nullable=False
-    )
-
-    expires_at = db.Column(
-        db.DateTime,
-        nullable=False
-    )
-
+    client_id = db.Column(db.String(255), nullable=False)
+    access_token_encrypted = db.Column(db.Text, nullable=False)
+    refresh_token_encrypted = db.Column(db.Text, nullable=False)
+    expires_at = db.Column(db.DateTime, nullable=False)
     connected_at = db.Column(
         db.DateTime,
         default=datetime.utcnow
@@ -144,8 +108,5 @@ class SwiggyConnection(db.Model):
 
     student = db.relationship(
         "Student",
-        backref=db.backref(
-            "swiggy_connection",
-            uselist=False
-        )
+        backref=db.backref("swiggy_connection", uselist=False)
     )
