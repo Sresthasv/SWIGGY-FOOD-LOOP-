@@ -112,6 +112,14 @@ def swiggy_callback():
             "error",
             "OAuth session expired. Please connect again."
         )
+student_id = oauth_data.get("student_id")
+
+if not student_id or not db.session.get(Student, student_id):
+    session.pop("swiggy_oauth", None)
+    return frontend_redirect(
+        "error",
+        "Student account not found. Please connect again."
+    )
 
     returned_state = request.args.get("state")
     authorization_code = request.args.get("code")
@@ -352,7 +360,9 @@ def call_swiggy_tool(student_id):
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
 
-    except Exception:
+       except Exception as error:
+        print(f"Swiggy MCP error: {type(error).__name__}: {error}")
+
         return jsonify({
             "error": "Swiggy MCP request failed"
         }), 502
