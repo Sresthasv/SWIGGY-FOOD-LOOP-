@@ -12,7 +12,6 @@ REDIRECT_URI = os.getenv(
     "http://localhost:5000/swiggy/callback"
 )
 
-
 SWIGGY_BASE_URL = "https://mcp.swiggy.com"
 
 REGISTER_URL = f"{SWIGGY_BASE_URL}/auth/register"
@@ -55,14 +54,14 @@ class SwiggyOAuth:
                 json=payload,
                 headers={"Content-Type": "application/json"}
             )
-         if not response.is_success:
-    raise RuntimeError(
-        f"Swiggy client registration failed: "
-        f"{response.status_code} - {response.text}"
-    )
 
-return response.json()
-            
+        if not response.is_success:
+            raise RuntimeError(
+                f"Swiggy client registration failed: "
+                f"{response.status_code} - {response.text}"
+            )
+
+        return response.json()
 
     @staticmethod
     def create_authorization_url(
@@ -104,14 +103,15 @@ return response.json()
                 json=payload,
                 headers={"Content-Type": "application/json"}
             )
-           if not response.is_success:
-    raise RuntimeError(
-        f"Swiggy token exchange failed: "
-        f"{response.status_code} - {response.text}"
-    )
 
-return response.json()
-          
+        if not response.is_success:
+            raise RuntimeError(
+                f"Swiggy token exchange failed: "
+                f"{response.status_code} - {response.text}"
+            )
+
+        return response.json()
+
     @staticmethod
     async def refresh_token(refresh_token, client_id):
         payload = {
@@ -126,14 +126,14 @@ return response.json()
                 json=payload,
                 headers={"Content-Type": "application/json"}
             )
-            if not response.is_success:
-    raise RuntimeError(
-        f"Swiggy token refresh failed: "
-        f"{response.status_code} - {response.text}"
-    )
 
-return response.json()
-            
+        if not response.is_success:
+            raise RuntimeError(
+                f"Swiggy token refresh failed: "
+                f"{response.status_code} - {response.text}"
+            )
+
+        return response.json()
 
     @staticmethod
     async def logout(access_token):
