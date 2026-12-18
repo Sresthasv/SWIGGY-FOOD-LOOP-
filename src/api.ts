@@ -6,13 +6,16 @@ export async function apiRequest(
   endpoint: string,
   options: RequestInit = {}
 ) {
+  const headers = new Headers(options.headers);
+
+  if (options.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     ...options,
-     credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
+    credentials: "include",
+    headers,
   });
 
   const text = await response.text();
