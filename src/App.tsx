@@ -282,6 +282,7 @@ function SignUpPage() {
       body: JSON.stringify({
         name: `${profile.firstName} ${profile.lastName}`.trim(),
         email: email.trim().toLowerCase(),
+        password,
       }),
     });
 
@@ -290,9 +291,9 @@ function SignUpPage() {
       ...profile,
       studentId: result.student_id,
     };
-    // Prototype-only credentials. Production authentication must be server-side.
     localStorage.setItem('foodloop_account', JSON.stringify(account));
-    localStorage.setItem('foodloop_demo_password', password);
+    localStorage.setItem('foodloop_session', 'true');
+    localStorage.removeItem('foodloop_demo_password');
     navigate('/dashboard');
   } catch (err) {
     setError(err instanceof Error ? err.message : 'Registration failed. Please try again.');
@@ -394,6 +395,7 @@ const submit = async (event: React.FormEvent) => {
 
     localStorage.setItem('foodloop_account', JSON.stringify(account));
     localStorage.setItem('foodloop_session', 'true');
+    localStorage.removeItem('foodloop_demo_password');
 
     navigate('/dashboard');
   } catch (err) {
@@ -431,7 +433,11 @@ function DashboardPage() {
   const [menu, setMenu] = useState<MenuItem[]>([]);
   const [selectedRestaurant, setSelectedRestaurant] = useState<Restaurant | null>(null);
   const [cart, setCart] = useState<{ item: MenuItem; qty: number }[]>([]);
-  const [tools, setTools] = useState<{ name: string; description?: string }[]>([]);
+  const [tools, setTools] = useState<{
+    name: string;
+    description?: string;
+    inputSchema?: Record<string, unknown>;
+  }[]>([]);
   const [addresses, setAddresses] = useState<unknown[]>([]);
   const [mcpMessage, setMcpMessage] = useState('Connect your Swiggy account to load restaurants and menus.');
   const [swiggyConnected, setSwiggyConnected] = useState(false);
@@ -452,7 +458,7 @@ function DashboardPage() {
   }
 
   window.location.href =
-    `http://127.0.0.1:5000/swiggy/connect/${studentId}`;
+    `http://localhost:5000/swiggy/connect/${studentId}`;
 };
   const cartCount = cart.reduce((sum, row) => sum + row.qty, 0);
   const cartTotal = cart.reduce((sum, row) => sum + Number(row.item.price || 0) * row.qty, 0);
