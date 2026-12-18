@@ -339,7 +339,7 @@ function SignUpPage() {
           </select>
         </div>
         <div className="checkout-field">
-          <label>Create a password (prototype only)</label>
+          <label>Create a password</label>
           <input type="password" minLength={8} required value={password} onChange={e => setPassword(e.target.value)} />
         </div>
         <div className="checkout-field">
