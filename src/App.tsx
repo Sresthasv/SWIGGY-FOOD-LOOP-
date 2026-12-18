@@ -270,36 +270,37 @@ function SignUpPage() {
   const update = (field: string, value: string) => setProfile(old => ({ ...old, [field]: value }));
 
   const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setError('');
-    if (password.length < 8) return setError('Password must contain at least 8 characters.');
-    if (password !== confirm) return setError('Passwords do not match.');
+  event.preventDefault();
+  setError('');
+  if (password.length < 8) return setError('Password must contain at least 8 characters.');
+  if (password !== confirm) return setError('Passwords do not match.');
 
-    setBusy(true);
-    try {
-      const result = await apiRequest('/students', {
-        method: 'POST',
-        body: JSON.stringify({
-          name: `${profile.firstName} ${profile.lastName}`.trim(),
-          email: email.trim().toLowerCase(),
-        }),
-      });
-
-      const account: StudentProfile = {
+  setBusy(true);
+  try {
+    const result = await apiRequest('/students', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: `${profile.firstName} ${profile.lastName}`.trim(),
         email: email.trim().toLowerCase(),
-        ...profile,
-        studentId: result.student_id,
-      };
-      // Prototype-only credentials. Production authentication must be server-side.
-      localStorage.setItem('foodloop_account', JSON.stringify(account));
-      localStorage.setItem('foodloop_demo_password', password);
-      navigate('/dashboard');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Registration failed. Please try again.');
-    } finally {
-      setBusy(false);
-    }
-  };
+      }),
+    });
+
+    const account: StudentProfile = {
+      email: email.trim().toLowerCase(),
+      ...profile,
+      studentId: result.student_id,
+    };
+    // Prototype-only credentials. Production authentication must be server-side.
+    localStorage.setItem('foodloop_account', JSON.stringify(account));
+    localStorage.setItem('foodloop_demo_password', password);
+    navigate('/dashboard');
+  } catch (err) {
+    setError(err instanceof Error ? err.message : 'Registration failed. Please try again.');
+  } finally {
+    setBusy(false);
+  }
+};
+  
 
   return (
     <AuthShell>
@@ -361,17 +362,46 @@ function SignInPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  const submit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    const account = getStudent();
-    const savedPassword = localStorage.getItem('foodloop_demo_password');
-    if (!account || account.email !== email.trim().toLowerCase() || savedPassword !== password) {
-      setError('Account not found or password incorrect on this browser. This prototype stores sign-in locally.');
-      return;
-    }
+const submit = async (event: React.FormEvent) => {
+  event.preventDefault();
+  setError('');
+
+  try {
+    const result = await apiRequest('/students/login', {
+      method: 'POST',
+      body: JSON.stringify({
+        email: email.trim().toLowerCase(),
+        password,
+      }),
+    });
+
+    const existingProfile = getStudent();
+    const sameStudent = existingProfile?.email === result.email;
+    const nameParts = (result.name || '').split(' ');
+
+    const account: StudentProfile = {
+      email: result.email,
+      firstName: sameStudent ? existingProfile.firstName : nameParts[0] || '',
+      lastName: sameStudent ? existingProfile.lastName : nameParts.slice(1).join(' '),
+      phone: sameStudent ? existingProfile.phone : '',
+      age: sameStudent ? existingProfile.age : '',
+      gender: sameStudent ? existingProfile.gender : '',
+      college: sameStudent ? existingProfile.college : '',
+      campus: sameStudent ? existingProfile.campus : '',
+      collectionPoint: sameStudent ? existingProfile.collectionPoint : '',
+      studentId: result.student_id,
+    };
+
+    localStorage.setItem('foodloop_account', JSON.stringify(account));
     localStorage.setItem('foodloop_session', 'true');
+
     navigate('/dashboard');
-  };
+  } catch (err) {
+    setError(err instanceof Error ? err.message : 'Login failed. Please try again.');
+  }
+};
+
+ 
 
   return (
     <AuthShell>
