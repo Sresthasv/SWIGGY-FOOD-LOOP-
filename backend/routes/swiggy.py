@@ -78,8 +78,6 @@ def connect_swiggy(student_id):
             )
         )
 
-        # Store temporary OAuth information in the
-        # signed Flask session, not a global variable.
         session["swiggy_oauth"] = {
             "state": state,
             "verifier": verifier,
@@ -89,7 +87,12 @@ def connect_swiggy(student_id):
 
         return redirect(authorization_url)
 
-    except Exception:
+    except Exception as error:
+        print(
+            f"Swiggy OAuth start error: "
+            f"{type(error).__name__}: {error}"
+        )
+
         return jsonify({
             "error": "Unable to start Swiggy authorization"
         }), 502
@@ -112,14 +115,16 @@ def swiggy_callback():
             "error",
             "OAuth session expired. Please connect again."
         )
-student_id = oauth_data.get("student_id")
 
-if not student_id or not db.session.get(Student, student_id):
-    session.pop("swiggy_oauth", None)
-    return frontend_redirect(
-        "error",
-        "Student account not found. Please connect again."
-    )
+    student_id = oauth_data.get("student_id")
+
+    if not student_id or not db.session.get(Student, student_id):
+        session.pop("swiggy_oauth", None)
+
+        return frontend_redirect(
+            "error",
+            "Student account not found. Please connect again."
+        )
 
     returned_state = request.args.get("state")
     authorization_code = request.args.get("code")
@@ -171,12 +176,12 @@ if not student_id or not db.session.get(Student, student_id):
         expires_in = int(tokens.get("expires_in", 432000))
 
         connection = SwiggyConnection.query.filter_by(
-            student_id=oauth_data["student_id"]
+            student_id=student_id
         ).first()
 
         if not connection:
             connection = SwiggyConnection(
-                student_id=oauth_data["student_id"]
+                student_id=student_id
             )
             db.session.add(connection)
 
@@ -200,8 +205,13 @@ if not student_id or not db.session.get(Student, student_id):
 
         return frontend_redirect("connected")
 
-    except Exception:
+    except Exception as error:
         db.session.rollback()
+
+        print(
+            f"Swiggy OAuth callback error: "
+            f"{type(error).__name__}: {error}"
+        )
 
         return frontend_redirect(
             "error",
@@ -252,7 +262,12 @@ def list_swiggy_tools(student_id):
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
 
-    except Exception:
+    except Exception as error:
+        print(
+            f"Swiggy tool listing error: "
+            f"{type(error).__name__}: {error}"
+        )
+
         return jsonify({
             "error": "Unable to retrieve Swiggy tools"
         }), 502
@@ -266,8 +281,8 @@ async def execute_tool(student_id, tool_name, arguments):
 
     client = SwiggyMCPClient()
 
-    # Keep this restricted until the actual MCP
-    # tool schemas and checkout flow are verified.
+    # Keep restricted until actual MCP tool
+    # names and checkout flow are verified.
     allowed_tools = {
         "get_addresses",
         "search_restaurants",
@@ -360,8 +375,11 @@ def call_swiggy_tool(student_id):
     except ValueError as error:
         return jsonify({"error": str(error)}), 400
 
-       except Exception as error:
-        print(f"Swiggy MCP error: {type(error).__name__}: {error}")
+    except Exception as error:
+        print(
+            f"Swiggy MCP error: "
+            f"{type(error).__name__}: {error}"
+        )
 
         return jsonify({
             "error": "Swiggy MCP request failed"
