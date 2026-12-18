@@ -265,7 +265,7 @@ def update_status(code):
                 "error": "Choose a valid, active collection point"
             }), 400
 
-    if new_status == "Issued":
+            if new_status == "Issued":
         if not student_id:
             return jsonify({
                 "error": "Student ID is required to issue a container"
@@ -279,9 +279,9 @@ def update_status(code):
         container.student_id = student.id
         container.order_id = order_id
 
-        if new_status == "Ready for Reuse":
-            container.student_id = None
-            container.order_id = None
+    if new_status == "Ready for Reuse":
+        container.student_id = None
+        container.order_id = None
 
     try:
         container.status = new_status
