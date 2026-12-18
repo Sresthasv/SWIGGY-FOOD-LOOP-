@@ -1,14 +1,43 @@
-import { useEffect, useState } from 'react';
 
-export const STATUSES = ['Issued', 'In Use', 'Returned', 'Sanitized', 'Ready for Reuse'] as const;
+import { useCallback, useEffect, useState } from 'react';
+import { apiRequest } from '../../api';
+
+export const STATUSES = [
+  'Issued',
+  'In Use',
+  'Returned',
+  'Sanitized',
+  'Ready for Reuse',
+] as const;
+
 export type Status = (typeof STATUSES)[number];
 
-export type Container = { id: string; status: Status; pointId?: string; updatedAt: string };
-export type Point = { id: string; name: string; active: boolean };
-export type LogEntry = { containerId: string; status: Status; at: string; pointId?: string };
-export type Data = { containers: Container[]; points: Point[]; log: LogEntry[] };
+export type Container = {
+  id: string;
+  status: Status;
+  pointId?: string;
+  updatedAt: string;
+};
 
-/** Allowed moves. An issued box may come back before anyone marks it "In Use". */
+export type Point = {
+  id: string;
+  name: string;
+  active: boolean;
+};
+
+export type LogEntry = {
+  containerId: string;
+  status: Status;
+  at: string;
+  pointId?: string;
+};
+
+export type Data = {
+  containers: Container[];
+  points: Point[];
+  log: LogEntry[];
+};
+
 export const NEXT: Record<Status, Status[]> = {
   'Ready for Reuse': ['Issued'],
   Issued: ['In Use', 'Returned'],
@@ -17,112 +46,174 @@ export const NEXT: Record<Status, Status[]> = {
   Sanitized: ['Ready for Reuse'],
 };
 
-const KEY = 'foodloop_returns_v1';
+type BackendContainer = {
+  container_code: string;
+  status: Status;
+  point_id: number | null;
+  issue_date: string | null;
+};
 
-function seed(): Data {
-  const at = new Date().toISOString();
+type BackendPoint = {
+  id: number;
+  name: string;
+  active: boolean;
+};
+
+type BackendTransaction = {
+  container_code: string;
+  action: string;
+  timestamp: string | null;
+  point_id: number | null;
+};
+
+function mapContainer(c: BackendContainer): Container {
   return {
-    containers: Array.from({ length: 10 }, (_, i) => ({
-      id: `FL-CON-${String(i + 1).padStart(3, '0')}`,
-      status: 'Ready for Reuse' as Status,
-      updatedAt: at,
-    })),
-    points: ['Main Gate', 'Central Food Court', 'Library Block', 'Student Activity Centre'].map(
-      (name, i) => ({ id: `cp-${i + 1}`, name, active: true }),
-    ),
-    log: [],
+    id: c.container_code,
+    status: c.status,
+    pointId: c.point_id == null ? undefined : String(c.point_id),
+    updatedAt: c.issue_date || new Date().toISOString(),
   };
 }
 
-// Swap load/save for API calls when the team adds a backend.
-function load(): Data {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved?.containers && saved.points && saved.log) return saved;
-  } catch {
-    /* unreadable data: start fresh */
-  }
-  return seed();
-}
+async function fetchData(): Promise<Data> {
+  const [containers, points, transactions] = await Promise.all([
+    apiRequest('/containers'),
+    apiRequest('/collection-points'),
+    apiRequest('/transactions'),
+  ]);
 
-function save(data: Data) {
-  try {
-    localStorage.setItem(KEY, JSON.stringify(data));
-  } catch (error) {
-    console.error('Could not save container data', error);
-  }
+  return {
+    containers: (containers as BackendContainer[]).map(mapContainer),
+    points: (points as BackendPoint[]).map(p => ({
+      id: String(p.id),
+      name: p.name,
+      active: p.active,
+    })),
+    log: (transactions as BackendTransaction[])
+      .filter(t => STATUSES.includes(t.action as Status))
+      .map(t => ({
+        containerId: t.container_code,
+        status: t.action as Status,
+        at: t.timestamp || new Date().toISOString(),
+        pointId: t.point_id == null ? undefined : String(t.point_id),
+      })),
+  };
 }
 
 export function useReturns() {
-  const [data, setData] = useState<Data>(load);
+  const [data, setData] = useState<Data>({
+    containers: [],
+    points: [],
+    log: [],
+  });
 
-  useEffect(() => {
-    const sync = () => setData(load());
-    window.addEventListener('storage', sync);
-    return () => window.removeEventListener('storage', sync);
+  const refresh = useCallback(async () => {
+    const latest = await fetchData();
+    setData(latest);
   }, []);
 
-  const commit = (next: Data) => {
-    save(next);
-    setData(next);
-  };
-
-  /** Returns an error message, or null on success. */
-  const move = (id: string, status: Status, pointId?: string): string | null => {
-    const current = load();
-    const box = current.containers.find(c => c.id === id);
-    if (!box) return `${id} is not a registered container.`;
-    if (!NEXT[box.status].includes(status)) {
-      return `${id} is "${box.status}", so it can't be marked "${status}".`;
-    }
-    if (status === 'Returned' && !current.points.some(p => p.id === pointId && p.active)) {
-      return 'Choose an open collection point first.';
-    }
-    const at = new Date().toISOString();
-    const point = pointId ?? box.pointId;
-    commit({
-      ...current,
-      containers: current.containers.map(c =>
-        c.id === id ? { ...c, status, pointId: point, updatedAt: at } : c,
-      ),
-      log: [{ containerId: id, status, at, pointId: point }, ...current.log],
+  useEffect(() => {
+    refresh().catch(error => {
+      console.error('Could not load FoodLoop data:', error);
     });
-    return null;
+  }, [refresh]);
+
+  const move = async (
+    id: string,
+    status: Status,
+    pointId?: string,
+  ): Promise<string | null> => {
+    try {
+      const current = data.containers.find(c => c.id === id);
+
+      if (!current) return `${id} is not registered.`;
+
+      if (!NEXT[current.status].includes(status)) {
+        return `${id} cannot be marked "${status}" from "${current.status}".`;
+      }
+
+      if (status === 'Returned' && !pointId) {
+        return 'Choose a collection point first.';
+      }
+
+      await apiRequest(`/containers/${encodeURIComponent(id)}/status`, {
+        method: 'PUT',
+        body: JSON.stringify({
+          status,
+          ...(pointId ? { point_id: Number(pointId) } : {}),
+        }),
+      });
+
+      await refresh();
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Could not update container.';
+    }
   };
 
-  const addContainer = (raw: string): string | null => {
+  const addContainer = async (raw: string): Promise<string | null> => {
     const id = raw.trim().toUpperCase();
-    const current = load();
+
     if (!id) return 'Enter a container ID.';
-    if (current.containers.some(c => c.id === id)) return `${id} is already registered.`;
-    commit({
-      ...current,
-      containers: [
-        ...current.containers,
-        { id, status: 'Ready for Reuse', updatedAt: new Date().toISOString() },
-      ],
-    });
-    return null;
-  };
 
-  const addPoint = (raw: string): string | null => {
-    const name = raw.trim();
-    const current = load();
-    if (!name) return 'Enter a name for the collection point.';
-    if (current.points.some(p => p.name.toLowerCase() === name.toLowerCase())) {
-      return `${name} already exists.`;
+    try {
+      await apiRequest('/containers/register', {
+        method: 'POST',
+        body: JSON.stringify({ container_code: id }),
+      });
+
+      await refresh();
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Could not register container.';
     }
-    commit({ ...current, points: [...current.points, { id: `cp-${Date.now()}`, name, active: true }] });
-    return null;
   };
 
-  const togglePoint = (id: string) => {
-    const current = load();
-    commit({
-      ...current,
-      points: current.points.map(p => (p.id === id ? { ...p, active: !p.active } : p)),
-    });
+  const addPoint = async (raw: string): Promise<string | null> => {
+    const name = raw.trim();
+
+    if (!name) return 'Enter a collection point name.';
+
+    try {
+      await apiRequest('/collection-points', {
+        method: 'POST',
+        body: JSON.stringify({ name }),
+      });
+
+      await refresh();
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Could not add collection point.';
+    }
   };
 
-  return { data, move, addContainer, addPoint, togglePoint };
+  const togglePoint = async (id: string): Promise<string | null> => {
+    const point = data.points.find(p => p.id === id);
+
+    if (!point) return 'Collection point not found.';
+
+    try {
+      await apiRequest(`/collection-points/${id}`, {
+        method: 'PUT',
+        body: JSON.stringify({ active: !point.active }),
+      });
+
+      await refresh();
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Could not update collection point.';
+    }
+  };
+
+  const verifyContainer = async (id: string): Promise<string | null> => {
+    try {
+      await apiRequest(`/containers/verify/${encodeURIComponent(id)}`);
+      await refresh();
+      return null;
+    } catch (error) {
+      return error instanceof Error ? error.message : 'Container verification failed.';
+    }
+  };
+
+  return { data, move, addContainer, addPoint, togglePoint, verifyContainer, refresh };
 }
