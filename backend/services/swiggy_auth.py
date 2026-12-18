@@ -55,9 +55,14 @@ class SwiggyOAuth:
                 json=payload,
                 headers={"Content-Type": "application/json"}
             )
+         if not response.is_success:
+    raise RuntimeError(
+        f"Swiggy client registration failed: "
+        f"{response.status_code} - {response.text}"
+    )
 
-            response.raise_for_status()
-            return response.json()
+return response.json()
+            
 
     @staticmethod
     def create_authorization_url(
@@ -99,10 +104,14 @@ class SwiggyOAuth:
                 json=payload,
                 headers={"Content-Type": "application/json"}
             )
+           if not response.is_success:
+    raise RuntimeError(
+        f"Swiggy token exchange failed: "
+        f"{response.status_code} - {response.text}"
+    )
 
-            response.raise_for_status()
-            return response.json()
-
+return response.json()
+          
     @staticmethod
     async def refresh_token(refresh_token, client_id):
         payload = {
@@ -117,9 +126,14 @@ class SwiggyOAuth:
                 json=payload,
                 headers={"Content-Type": "application/json"}
             )
+            if not response.is_success:
+    raise RuntimeError(
+        f"Swiggy token refresh failed: "
+        f"{response.status_code} - {response.text}"
+    )
 
-            response.raise_for_status()
-            return response.json()
+return response.json()
+            
 
     @staticmethod
     async def logout(access_token):
