@@ -1,4 +1,5 @@
 import AdminPage from './features/returns/AdminPage';
+import { apiRequest } from './api';
 import { useState, useRef, useEffect } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 import {
@@ -531,6 +532,63 @@ function Footer() {
   );
 }
 
+function CollectionPointsSection() {
+  const [points, setPoints] = useState<
+    { id: number; name: string; active: boolean }[]
+  >([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    apiRequest('/collection-points')
+      .then((data) => {
+        setPoints(data.filter((point: any) => point.active));
+      })
+      .catch((error) => {
+        console.error('Failed to load collection points:', error);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <section className="benefits-section section-pad">
+      <div className="container">
+        <div className="section-heading">
+          <div>
+            <Eyebrow>Find your nearest return spot</Eyebrow>
+            <h2>
+              Campus <span>collection points.</span>
+            </h2>
+          </div>
+          <p>
+            Return your empty FoodLoop container
+            <br />
+            at any active collection point.
+          </p>
+        </div>
+
+        {loading ? (
+          <p>Loading collection points...</p>
+        ) : points.length === 0 ? (
+          <p>No active collection points available right now.</p>
+        ) : (
+          <div className="benefit-grid">
+            {points.map((point) => (
+              <article className="benefit-card" key={point.id}>
+                <span className="benefit-icon">
+                  <MapPin size={21} />
+                </span>
+                <span className="benefit-kicker">ACTIVE RETURN LOCATION</span>
+                <h3>{point.name}</h3>
+                <p>Drop off your reusable FoodLoop container here.</p>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 function LandingPage() {
   return (
     <div className="landing-page">
@@ -540,6 +598,7 @@ function LandingPage() {
         <Hero />
         <About />
         <HowItWorks />
+        <CollectionPointsSection />
         <Benefits />
         <Impact />
         <FinalCTA />
@@ -560,6 +619,7 @@ type StudentProfile = {
   college: string;
   campus: string;
   collectionPoint: string;
+  studentId?: number;
 };
 
 function AuthShell({ children }: { children: React.ReactNode }) {
@@ -626,29 +686,52 @@ function SignUpPage() {
     setStage(3);
   };
 
-  const saveAccount = (event: React.FormEvent) => {
-    event.preventDefault();
-    setError('');
+  const saveAccount = async (event: React.FormEvent) => {
+  event.preventDefault();
+  setError('');
 
-    if (password.length < 8) {
-      setError('Password must contain at least 8 characters.');
-      return;
-    }
+  if (password.length < 8) {
+    setError('Password must contain at least 8 characters.');
+    return;
+  }
 
-    if (password !== confirmPassword) {
-      setError('Passwords do not match.');
-      return;
-    }
+  if (password !== confirmPassword) {
+    setError('Passwords do not match.');
+    return;
+  }
 
-    const account: StudentProfile = {
+  try {
+    // Register student in Flask backend
+    const result = await apiRequest('/students', {
+      method: 'POST',
+      body: JSON.stringify({
+        name: `${profile.firstName} ${profile.lastName}`,
+        email: email,
+      }),
+    });
+
+    // Save the complete profile locally
+    const account = {
       email,
       password,
       ...profile,
+      studentId: result.student_id,
     };
 
-    localStorage.setItem('foodloop_account', JSON.stringify(account));
+    localStorage.setItem(
+      'foodloop_account',
+      JSON.stringify(account)
+    );
+
     setStage(4);
-  };
+  } catch (error) {
+    setError(
+      error instanceof Error
+        ? error.message
+        : 'Student registration failed. Please try again.'
+    );
+  }
+};
 
   return (
     <AuthShell>
@@ -1262,41 +1345,72 @@ function DashboardPage() {
         { facingMode: 'environment' },
         { fps: 10, qrbox: { width: 220, height: 220 } },
 
-        async decodedText => {
+        async (decodedText) => {
           await scanner.stop();
           await scanner.clear();
 
           scannerRef.current = null;
           setScannerActive(false);
+          setScanMessage('Checking container with FoodLoop server...');
 
-          if (scannedCodes.current.has(decodedText)) {
-            setScanMessage(
-              'This QR code has already been scanned in this demo.'
+          try {
+            // Verify the scanned container
+            const verified = await apiRequest(
+              `/containers/verify/${encodeURIComponent(decodedText)}`
             );
-            return;
+
+            if (!verified.valid) {
+              throw new Error('Invalid container QR code.');
+            }
+
+            // Find the student's active collection point
+            const points = await apiRequest('/collection-points');
+            const point = points.find(
+              (p: any) =>
+                p.active && p.name === student?.collectionPoint
+            );
+
+            if (!point) {
+              throw new Error('Your selected collection point is unavailable.');
+            }
+
+            // Mark container as returned in the backend
+            await apiRequest(
+              `/containers/${encodeURIComponent(decodedText)}/status`,
+              {
+                method: 'PUT',
+                body: JSON.stringify({
+                  status: 'Returned',
+                  point_id: point.id,
+                }),
+              }
+            );
+
+            // Award points only after backend confirms return
+            setRewardPoints(value => value + 50);
+            setTotalEarned(value => value + 50);
+            setReturnedContainers(value => value + 1);
+
+            setReturnHistory(items => [
+              {
+                id: decodedText,
+                date: new Date().toLocaleString(),
+                points: 50,
+              },
+              ...items,
+            ]);
+
+            setTransactions(items => [
+              '+50 points · Verified container return',
+              ...items,
+            ]);
+
+            setScanMessage(`Container ${decodedText} successfully returned!`);
+          } catch (error) {
+            setScanMessage(
+              error instanceof Error ? error.message : 'Container return failed.'
+            );
           }
-
-          scannedCodes.current.add(decodedText);
-
-          setScanMessage(`Container QR scanned: ${decodedText}`);
-
-          setRewardPoints(points => points + 50);
-          setTotalEarned(points => points + 50);
-          setReturnedContainers(count => count + 1);
-
-          setReturnHistory(items => [
-            {
-              id: decodedText,
-              date: new Date().toLocaleString(),
-              points: 50,
-            },
-            ...items,
-          ]);
-
-          setTransactions(items => [
-            '+50 points · Container return',
-            ...items,
-          ]);
         },
 
         () => {}
@@ -1930,5 +2044,3 @@ export default function App() {
     </BrowserRouter>
   );
 }
-
-
