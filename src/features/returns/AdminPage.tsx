@@ -1,4 +1,3 @@
-
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Html5Qrcode } from 'html5-qrcode';
@@ -8,19 +7,26 @@ const TABS = ['Dashboard', 'Scan returns', 'Containers', 'Collection points', 'I
 type Tab = (typeof TABS)[number];
 type Api = ReturnType<typeof useReturns>;
 
-const card = 'rounded-2xl border border-[#f0dfe3] bg-white p-5';
-const btn = 'rounded-xl bg-[#70263f] px-4 py-2.5 text-sm font-bold text-white disabled:opacity-50';
-const input = 'w-full min-w-0 rounded-xl border border-[#f0dfe3] bg-white px-3 py-2.5 text-sm';
+const card = 'rounded-2xl border border-[#f0dfe3] bg-white/90 p-5 shadow-sm backdrop-blur-sm';
+const btn = 'rounded-xl bg-[#70263f] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#4d192d] disabled:cursor-not-allowed disabled:opacity-50';
+const input = 'w-full min-w-0 rounded-xl border border-[#f0dfe3] bg-white px-3 py-2.5 text-sm text-[#38242b] outline-none focus:border-[#c85c70] focus:ring-2 focus:ring-[#f8e7eb]';
 
 export default function AdminPage() {
   const api = useReturns();
   const [tab, setTab] = useState<Tab>('Dashboard');
 
   return (
-    <main className="min-h-screen bg-[#fffaf8] px-4 py-8">
+    <main className="min-h-screen bg-gradient-to-br from-[#f8eff2] via-[#fffaf8] to-[#f3dce5] px-4 py-8 text-[#38242b]">
       <div className="mx-auto max-w-5xl space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-3xl font-extrabold">FoodLoop returns desk</h1>
+          <div>
+            <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#aa4463]">
+              FoodLoop · Staff portal
+            </p>
+            <h1 className="text-3xl font-extrabold tracking-tight text-[#4d192d]">
+              Returns management
+            </h1>
+          </div>
           <Link to="/" className="text-sm font-bold text-[#70263f]">Back to FoodLoop</Link>
         </header>
 
@@ -30,7 +36,7 @@ export default function AdminPage() {
               key={t}
               onClick={() => setTab(t)}
               aria-current={tab === t ? 'page' : undefined}
-              className={tab === t ? btn : 'rounded-xl border border-[#f0dfe3] px-4 py-2.5 text-sm font-bold'}
+              className={tab === t ? btn : 'rounded-xl border border-[#f0dfe3] bg-white/70 px-4 py-2.5 text-sm font-bold text-[#70263f] hover:bg-white'}
             >
               {t}
             </button>
@@ -82,7 +88,7 @@ function Dashboard({ data }: Api) {
         <h2 className="mb-3 text-lg font-bold">Recent activity</h2>
         {data.log.length === 0 && <p className="text-sm">No activity yet.</p>}
         {data.log.slice(0, 8).map((l, i) => (
-          <p key={i} className="py-1 text-sm">
+          <p key={`${l.containerId}-${l.at}-${i}`} className="border-t border-[#f0dfe3] py-2 text-sm text-[#604b53]">
             {l.containerId} marked {l.status}, {new Date(l.at).toLocaleString()}
           </p>
         ))}
@@ -96,10 +102,7 @@ function Bar({ label, value, max }: { label: string; value: number; max: number 
     <div className="mb-2 flex items-center gap-3 text-sm">
       <span className="w-40 shrink-0">{label}</span>
       <div className="h-2 flex-1 rounded-full bg-[#f8e7eb]">
-        <div
-          className="h-2 rounded-full bg-[#c85c70]"
-          style={{ width: `${max ? (value / max) * 100 : 0}%` }}
-        />
+        <div className="h-2 rounded-full bg-[#c85c70]" style={{ width: `${max ? (value / max) * 100 : 0}%` }} />
       </div>
       <span className="w-8 text-right">{value}</span>
     </div>
@@ -121,21 +124,17 @@ function Scanner({ data, move, verifyContainer }: Api) {
   const verify = async (raw: string) => {
     const id = raw.trim().toUpperCase();
     if (!id) return;
-
     setCode(id);
     setVerified('');
     setPointId('');
     setLoading(true);
     setMessage('Verifying container...');
-
     try {
       const error = await verifyContainer(id);
-
       if (error) {
         setMessage(error);
         return;
       }
-
       setVerified(id);
       setMessage('Container verified successfully.');
     } finally {
@@ -147,9 +146,7 @@ function Scanner({ data, move, verifyContainer }: Api) {
     const active = scanner.current;
     scanner.current = null;
     setScanning(false);
-
     if (!active) return;
-
     try {
       await active.stop();
       active.clear();
@@ -164,7 +161,6 @@ function Scanner({ data, move, verifyContainer }: Api) {
     setScanning(true);
     setVerified('');
     setMessage('');
-
     try {
       await next.start(
         { facingMode: 'environment' },
@@ -176,7 +172,6 @@ function Scanner({ data, move, verifyContainer }: Api) {
         },
         () => {},
       );
-
       if (scanner.current !== next) await next.stop();
     } catch {
       scanner.current = null;
@@ -202,11 +197,9 @@ function Scanner({ data, move, verifyContainer }: Api) {
   return (
     <section className={`${card} mx-auto max-w-md space-y-3`}>
       <div id="fl-staff-qr" />
-
       <button className={`${btn} w-full`} onClick={scanning ? stop : start}>
         {scanning ? 'Stop camera' : 'Scan container QR'}
       </button>
-
       <form
         className="flex gap-2"
         onSubmit={async e => {
@@ -223,7 +216,6 @@ function Scanner({ data, move, verifyContainer }: Api) {
         />
         <button className={btn} disabled={loading}>Verify</button>
       </form>
-
       {verified && (
         <div className="rounded-xl bg-[#fff1f3] p-4 text-sm">
           <strong>{verified}</strong>
@@ -236,7 +228,6 @@ function Scanner({ data, move, verifyContainer }: Api) {
           </p>
         </div>
       )}
-
       {returnable && (
         <>
           <select
@@ -250,17 +241,11 @@ function Scanner({ data, move, verifyContainer }: Api) {
               <option key={p.id} value={p.id}>{p.name}</option>
             ))}
           </select>
-
-          <button
-            className={`${btn} w-full`}
-            onClick={confirm}
-            disabled={!pointId || loading}
-          >
+          <button className={`${btn} w-full`} onClick={confirm} disabled={!pointId || loading}>
             {loading ? 'Processing...' : 'Confirm return'}
           </button>
         </>
       )}
-
       {message && <p role="status" className="text-sm font-bold">{message}</p>}
     </section>
   );
@@ -280,7 +265,6 @@ function AddForm({
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
     try {
       const result = await onAdd(value);
       setError(result ?? '');
@@ -328,7 +312,6 @@ function Containers({ data, move, addContainer }: Api) {
   return (
     <section className={card}>
       <AddForm label="New container ID" onAdd={addContainer} />
-
       <select
         className={`${input} mb-3`}
         value={filter}
@@ -338,14 +321,9 @@ function Containers({ data, move, addContainer }: Api) {
         <option>All</option>
         {STATUSES.map(s => <option key={s}>{s}</option>)}
       </select>
-
       {rows.length === 0 && <p className="text-sm">No containers with this status.</p>}
-
       {rows.map(c => (
-        <div
-          key={c.id}
-          className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f0dfe3] py-3 text-sm"
-        >
+        <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-[#f0dfe3] py-3 text-sm">
           <span><strong>{c.id}</strong>: {c.status}</span>
           <div className="flex flex-wrap gap-2">
             {NEXT[c.status]
@@ -363,7 +341,6 @@ function Containers({ data, move, addContainer }: Api) {
           </div>
         </div>
       ))}
-
       {message && <p role="status" className="mt-3 text-sm font-bold">{message}</p>}
     </section>
   );
@@ -380,12 +357,8 @@ function Points({ data, addPoint, togglePoint }: Api) {
   return (
     <section className={card}>
       <AddForm label="New collection point" onAdd={addPoint} />
-
       {data.points.map(p => (
-        <div
-          key={p.id}
-          className="flex items-center justify-between gap-2 border-t border-[#f0dfe3] py-3 text-sm"
-        >
+        <div key={p.id} className="flex items-center justify-between gap-2 border-t border-[#f0dfe3] py-3 text-sm">
           <span>
             <strong>{p.name}</strong>:{' '}
             {data.log.filter(l => l.status === 'Returned' && l.pointId === p.id).length} returns
@@ -396,7 +369,6 @@ function Points({ data, addPoint, togglePoint }: Api) {
           </button>
         </div>
       ))}
-
       {message && <p role="status" className="mt-3 text-sm font-bold">{message}</p>}
     </section>
   );
@@ -411,16 +383,9 @@ function Impact({ data }: Api) {
     <div className="space-y-5">
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label="Disposable boxes avoided (estimate)" value={returns.length} />
-        <Stat
-          label="Packaging waste avoided (estimate)"
-          value={`${((returns.length * grams) / 1000).toFixed(2)} kg`}
-        />
-        <Stat
-          label="Return rate"
-          value={issues ? `${Math.round((returns.length / issues) * 100)}%` : 'No data'}
-        />
+        <Stat label="Packaging waste avoided (estimate)" value={`${((returns.length * grams) / 1000).toFixed(2)} kg`} />
+        <Stat label="Return rate" value={issues ? `${Math.min(100, Math.round((returns.length / issues) * 100))}%` : 'No data'} />
       </div>
-
       <section className={card}>
         <label className="text-sm">
           Assumed weight of one disposable box (grams)
@@ -432,20 +397,12 @@ function Impact({ data }: Api) {
             onChange={e => setGrams(Math.max(0, Number(e.target.value)))}
           />
         </label>
-
         <p className="mb-4 mt-2 text-xs">
           Assumes each return replaced one disposable box. Washing water and energy are not counted.
         </p>
-
         <h2 className="mb-3 text-lg font-bold">Returns by collection point</h2>
-
         {data.points.map(p => (
-          <Bar
-            key={p.id}
-            label={p.name}
-            value={returns.filter(l => l.pointId === p.id).length}
-            max={returns.length}
-          />
+          <Bar key={p.id} label={p.name} value={returns.filter(l => l.pointId === p.id).length} max={returns.length} />
         ))}
       </section>
     </div>
